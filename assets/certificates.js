@@ -24,6 +24,8 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
     const logoEnabled = document.getElementById("logo-enabled");
     const logoOptions = document.getElementById("logo-options");
     const textOptions = document.getElementById("text-options");
+    const previewRegion = document.getElementById("preview-region-field");
+    const returnToExtraction = document.getElementById("return-to-extraction");
     const previewLabel = document.getElementById("preview-label");
     const emptyPreview = document.getElementById("certificate-preview-empty");
     const description = document.getElementById("certificate-description");
@@ -55,8 +57,9 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
     let logoReady = false;
     let saving = false;
     const extracted = createCertificateText(renderPreview);
-    const logoLayer = bindLayer("logo", logo, logoOptions);
-    const textLayer = bindLayer("text", extracted.layer, textOptions);
+    const logoArtwork = { image: logo, placement: { x: 94, y: 5, size: 16 } };
+    const logoLayer = bindLayer("logo", () => logoArtwork, logoOptions);
+    const textLayer = bindLayer("text", () => extracted.active, textOptions);
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
     const inkControls = createInkControls(renderPreview);
 
@@ -202,45 +205,51 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         preview.drawImage(template, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     }
 
-    function bindLayer(name, image, options) {
-        const xPosition = document.getElementById(`${name}-x`);
-        const yPosition = document.getElementById(`${name}-y`);
-        const size = document.getElementById(`${name}-size`);
+    function layerBounds({ image, placement }) {
+        const sourceWidth = image.naturalWidth || image.width;
+        const sourceHeight = image.naturalHeight || image.height;
+        const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight) * placement.size / 100;
+        const width = sourceWidth * scale;
+        const height = sourceHeight * scale;
+        return { width, height, x: (canvas.width - width) * placement.x / 100, y: (canvas.height - height) * placement.y / 100 };
+    }
+
+    function bindLayer(name, getArtwork, options) {
+        const inputs = Object.fromEntries(["x", "y", "size"].map(key => [key, document.getElementById(`${name}-${key}`)]));
         const handle = document.getElementById(`${name}-drag`);
         let drag = null;
 
-        function bounds() {
-            const sourceWidth = image.naturalWidth || image.width;
-            const sourceHeight = image.naturalHeight || image.height;
-            const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight) * size.valueAsNumber / 100;
-            const width = sourceWidth * scale;
-            const height = sourceHeight * scale;
-            return { width, height, x: (canvas.width - width) * xPosition.valueAsNumber / 100, y: (canvas.height - height) * yPosition.valueAsNumber / 100 };
+        function updatePlacement(artwork) {
+            if (!artwork) return;
+            for (const [key, input] of Object.entries(inputs)) artwork.placement[key] = input.valueAsNumber;
+            renderPreview();
         }
 
         handle.addEventListener("pointerdown", event => {
             if (!event.isPrimary || event.button !== 0) return;
-            drag = { ...bounds(), id: event.pointerId, clientX: event.clientX, clientY: event.clientY };
+            const artwork = getArtwork();
+            drag = { ...layerBounds(artwork), artwork, id: event.pointerId, clientX: event.clientX, clientY: event.clientY };
             handle.setPointerCapture(event.pointerId);
         });
         handle.addEventListener("pointermove", event => {
-            if (drag?.id !== event.pointerId) return;
+            if (drag?.id !== event.pointerId || drag.artwork !== getArtwork()) return;
             const rect = canvas.getBoundingClientRect();
             const x = drag.x + (event.clientX - drag.clientX) * canvas.width / rect.width;
             const y = drag.y + (event.clientY - drag.clientY) * canvas.height / rect.height;
-            xPosition.value = Math.round(x * 100 / (canvas.width - drag.width));
-            yPosition.value = Math.round(y * 100 / (canvas.height - drag.height));
-            renderPreview();
+            inputs.x.value = Math.round(x * 100 / (canvas.width - drag.width));
+            inputs.y.value = Math.round(y * 100 / (canvas.height - drag.height));
+            updatePlacement(drag.artwork);
         });
         handle.addEventListener("lostpointercapture", () => { drag = null; });
-        options.addEventListener("input", renderPreview);
+        options.addEventListener("input", () => updatePlacement(getArtwork()));
 
-        return (visible, effect, revision) => {
+        return visible => {
             handle.hidden = !visible;
             options.hidden = !visible;
             if (!visible) return;
-            const { x, y, width, height } = bounds();
-            paintInk(preview, image, { x, y, width, height }, effect, revision);
+            const artwork = getArtwork();
+            for (const [key, input] of Object.entries(inputs)) input.value = artwork.placement[key];
+            const { x, y, width, height } = layerBounds(artwork);
             Object.assign(handle.style, {
                 left: `${x / canvas.width * 100}%`, top: `${y / canvas.height * 100}%`,
                 width: `${width / canvas.width * 100}%`, height: `${height / canvas.height * 100}%`,
@@ -258,11 +267,14 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         const photo = editable && uploadedPhoto.image;
         const showLogo = editable && logoEnabled.checked && logoReady;
         compositionOptions.hidden = !editable;
-        const showText = mode === "image" && extracted.layer.width > 0;
+        const textRegions = mode === "image" ? extracted.regions.filter(region => region.image.width) : [];
+        const showText = textRegions.length > 0;
+        previewRegion.hidden = mode !== "image" || extracted.regions.length < 2;
+        returnToExtraction.hidden = mode !== "image";
         const transparent = mode === "image" && !photo;
         let showTemplate = false;
         let label = "";
-        let text = showText ? "기록증에서 추출한 글자" : "기록증 이미지를 선택해 주세요.";
+        let text = showText ? `기록증에서 추출한 글자 영역 ${textRegions.length}개` : "기록증 이미지를 선택해 주세요.";
         let filename = showText ? `MRC-기록증-${photo ? "합성" : "글자"}.png` : "";
         if (mode === "manual") {
             const record = readManualRecord();
@@ -289,7 +301,12 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         photoFrame.draw(Boolean(photo));
         if (showTemplate) drawTemplate(Boolean(photo));
         inkControls.show(showText || Boolean(photo && showTemplate));
-        textLayer(showText, inkControls.style(Boolean(photo), extracted.isDark()), extracted.revision);
+        for (const region of textRegions) {
+            const effect = inkControls.style(Boolean(photo), region.color === "black");
+            paintInk(preview, region.image, layerBounds(region), effect, region.revision);
+        }
+        textLayer(mode === "image" && Boolean(extracted.active?.image.width));
+        if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
         logoLayer(showLogo);
 
         previewLabel.hidden = !label;

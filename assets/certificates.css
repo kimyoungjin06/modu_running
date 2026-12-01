@@ -94,16 +94,20 @@
     margin-top: 14px;
 }
 
+#image-source {
+    scroll-margin-top: 84px;
+}
+
 .certificate-fields h2 {
     margin: 0;
     font-size: 1.08rem;
 }
 
-.certificate-ranges h3 {
-    margin: 0;
-    font-size: 0.95rem;
+.certificate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
-
 .certificate-field-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -335,6 +339,11 @@
     cursor: pointer;
 }
 
+.certificate-tool-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
 .certificate-tool-button[aria-pressed="true"] {
     color: #231a04;
     background: #ffd451;
@@ -490,5 +499,10 @@
 
     .certificate-page :is(input[type="range"], .certificate-secondary, .certificate-coordinates summary) {
         min-height: 44px;
+    }
+
+    .certificate-form :is(input[type="text"], input[type="number"], input[type="date"], select),
+    .certificate-preview select {
+        font-size: 1rem;
     }
 }

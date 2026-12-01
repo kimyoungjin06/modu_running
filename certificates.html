@@ -76,6 +76,11 @@
                 <button id="source-remove" class="certificate-secondary" type="button" hidden>기록증 이미지 제거</button>
                 <p id="source-status" class="certificate-status" role="status">PNG, JPG, WebP 파일을 선택해 주세요.</p>
                 <div id="extract-options" class="certificate-ranges" hidden>
+                    <label>글자 영역 <select id="extract-region"></select></label>
+                    <div class="certificate-actions">
+                        <button id="extract-add" class="certificate-tool-button" type="button">영역 추가</button>
+                        <button id="extract-remove" class="certificate-tool-button" type="button">선택 영역 삭제</button>
+                    </div>
                     <p>원본에서 필요한 글자 영역을 드래그해 선택하세요.</p>
                     <div class="certificate-crop-frame">
                         <canvas id="extract-source" role="img" aria-label="글자 영역을 선택할 기록증 원본"></canvas>
@@ -104,13 +109,6 @@
                 <button id="photo-remove" class="certificate-secondary" type="button" hidden>배경 사진 제거</button>
                 <p id="photo-status" class="certificate-status" role="status"></p>
                 <a class="certificate-secondary certificate-preview-jump" href="#certificate-preview">미리보기에서 편집</a>
-                <div id="text-options" class="certificate-ranges" hidden>
-                    <h3>추출한 글자 배치</h3>
-                    <p>미리보기에서 글자를 드래그하거나 아래에서 조정하세요.</p>
-                    <label>글자 가로 위치 <input id="text-x" type="range" min="0" max="100" value="50"></label>
-                    <label>글자 세로 위치 <input id="text-y" type="range" min="0" max="100" value="92"></label>
-                    <label>글자 크기 <input id="text-size" type="range" min="10" max="96" value="78"></label>
-                </div>
                 <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
                 <div id="logo-options" class="certificate-ranges" hidden>
                     <p>미리보기에서 로고를 드래그하거나 아래에서 조정하세요.</p>
@@ -137,6 +135,9 @@
                 </select>
                 <button id="photo-edit" class="certificate-tool-button" type="button" aria-pressed="false" hidden>사진 구도</button>
             </div>
+            <label id="preview-region-field" class="certificate-preview-tools" hidden>
+                배치할 영역 <select id="preview-region"></select>
+            </label>
             <p id="photo-gesture-hint" hidden>사진을 끌어 옮기고 두 손가락으로 확대하세요.</p>
             <div class="certificate-canvas-wrap">
                 <canvas id="certificate-image" width="1080" height="1350" role="img" aria-labelledby="certificate-description">기록증 미리보기</canvas>
@@ -151,6 +152,14 @@
                 <label>사진 세로 위치 <input id="photo-y" type="range" min="0" max="100" value="50"></label>
                 <button id="photo-reset" class="certificate-secondary" type="button">사진 구도 초기화</button>
             </div>
+            <details id="text-options" class="certificate-preview-settings" hidden>
+                <summary>글자 위치와 크기</summary>
+                <div class="certificate-ranges">
+                    <label>글자 가로 위치 <input id="text-x" type="range" min="0" max="100" value="50"></label>
+                    <label>글자 세로 위치 <input id="text-y" type="range" min="0" max="100" value="92"></label>
+                    <label>글자 크기 <input id="text-size" type="range" min="10" max="96" value="78"></label>
+                </div>
+            </details>
             <details id="ink-settings" class="certificate-preview-settings" hidden>
                 <summary>글자 가독성</summary>
                 <div class="certificate-ranges">
@@ -167,6 +176,7 @@
             </details>
             <p id="certificate-description" class="sr-only">예시 기록증</p>
             <button id="certificate-download" class="certificate-button certificate-download" type="button" disabled>PNG 다운로드</button>
+            <a id="return-to-extraction" class="certificate-secondary certificate-preview-jump" href="#image-source" hidden>글자 영역 편집으로</a>
             <p id="download-status" class="certificate-status" role="status"></p>
         </section>
     </main>
