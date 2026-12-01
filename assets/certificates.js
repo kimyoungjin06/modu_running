@@ -1,9 +1,12 @@
+import { createCertificateText } from "./certificate-text.js";
+
 (() => {
     const form = document.getElementById("certificate-form");
     const idInput = document.getElementById("certificate-id");
     const searchButton = document.getElementById("certificate-search");
     const status = document.getElementById("certificate-status");
     const modes = document.getElementById("certificate-modes");
+    const officialMode = document.getElementById("official-mode");
     const sources = {
         official: document.getElementById("official-source"),
         manual: document.getElementById("manual-source"),
@@ -18,10 +21,7 @@
     const compositionOptions = document.getElementById("composition-options");
     const logoEnabled = document.getElementById("logo-enabled");
     const logoOptions = document.getElementById("logo-options");
-    const logoX = document.getElementById("logo-x");
-    const logoY = document.getElementById("logo-y");
-    const logoSize = document.getElementById("logo-size");
-    const logoDrag = document.getElementById("logo-drag");
+    const textOptions = document.getElementById("text-options");
     const previewLabel = document.getElementById("preview-label");
     const emptyPreview = document.getElementById("certificate-preview-empty");
     const description = document.getElementById("certificate-description");
@@ -40,13 +40,6 @@
         return;
     }
 
-    const sample = {
-        name: "김모두",
-        event: "MRC 10K 타임트라이얼",
-        date: "2026-11-29",
-        distanceKm: 10,
-        durationSeconds: 2718,
-    };
     const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
     const fontFamily = '"Noto Sans KR", "Malgun Gothic", sans-serif';
     const ink = "#20211e";
@@ -54,11 +47,13 @@
     const gold = "#f5bc00";
     const records = new Map();
     let selectedRecord = null;
-    const uploadedCertificate = { image: null, loading: false };
+    const uploadedCertificate = { loading: false };
     const uploadedPhoto = { image: null, loading: false };
     let logoReady = false;
     let saving = false;
-    let drag = null;
+    const extracted = createCertificateText(renderPreview);
+    const logoLayer = bindLayer("logo", logo, logoOptions);
+    const textLayer = bindLayer("text", extracted.layer, textOptions);
 
     function isDate(value) {
         if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -114,9 +109,30 @@
         context.fillText(value, x, y, maxWidth);
     }
 
-    function drawCertificate(record, isManual) {
+    function drawCertificate(record, withPhoto) {
         const details = formatRecord(record);
         const center = template.width / 2;
+        const title = record.id ? "크루 공식 기록증" : "러닝 기록 카드";
+        const footer = record.id ? `발급번호 ${record.id}` : "개인 기록";
+        const metrics = [["거리", details.distance], ["완주 기록", details.time], ["평균 페이스", details.pace]];
+        const summary = [footer, record.name, record.event, details.date, details.distance, `완주 기록 ${details.time}`, `평균 페이스 ${details.pace}`].filter(Boolean).join(", ");
+        context.clearRect(0, 0, template.width, template.height);
+
+        if (withPhoto) {
+            context.save();
+            context.shadowColor = "#000";
+            context.shadowBlur = 15;
+            drawText(record.event || "러닝 기록", center, 984, { size: 69, weight: 900, color: "#fff" });
+            const dateLine = [record.name, details.date, record.id].filter(Boolean).join(" · ");
+            drawText(dateLine, center, 1062, { size: 33, color: "#fff" });
+            metrics.forEach(([label, value], index) => {
+                const x = center + (index - 1) * 318;
+                drawText(label, x, 1162, { size: 32, weight: 700, color: "#fff", maxWidth: 285 });
+                drawText(value, x, 1232, { size: 54, weight: 900, color: "#fff", maxWidth: 285 });
+            });
+            context.restore();
+            return summary;
+        }
 
         context.fillStyle = "#fff8e6";
         context.fillRect(0, 0, template.width, template.height);
@@ -133,9 +149,8 @@
         }
         drawText("MODU RUNNING", center, 222, { size: 29, weight: 900 });
 
-        const title = isManual ? "러닝 기록 카드" : record.id ? "크루 공식 기록증" : "크루 기록증 예시";
         drawText(title, center, 367, { size: 86, weight: 900 });
-        const caption = isManual ? "직접 입력한 러닝 기록" : "모두의러닝 크루에서 아래 러닝 기록을 확인합니다.";
+        const caption = record.id ? "모두의러닝 크루에서 아래 러닝 기록을 확인합니다." : "직접 입력한 러닝 기록";
         drawText(caption, center, 454, { size: 30, color: mutedInk });
 
         drawText("참가자", center, 557, { size: 26, weight: 700, color: mutedInk });
@@ -146,11 +161,6 @@
         context.fillStyle = "#20211e";
         context.fillRect(94, 884, 892, 202);
 
-        const metrics = [
-            ["거리", details.distance],
-            ["완주 기록", details.time],
-            ["평균 페이스", details.pace],
-        ];
         metrics.forEach(([label, value], index) => {
             const x = center + (index - 1) * 288;
             drawText(label, x, 947, { size: 28, weight: 700, color: gold, maxWidth: 258 });
@@ -159,41 +169,68 @@
 
         context.fillStyle = "#b39a60";
         context.fillRect(94, 1158, 892, 2);
-        const footer = isManual ? "개인 기록" : record.id ? `발급번호 ${record.id}` : "미리보기 · 예시 기록";
         drawText(footer, center, 1225, { size: 31, weight: 700, color: mutedInk });
 
-        return [footer, record.name, record.event, details.date, details.distance, `완주 기록 ${details.time}`, `평균 페이스 ${details.pace}`].filter(Boolean).join(", ");
+        return summary;
     }
 
-    function drawImageFit(image, fraction, verticalAnchor, fit) {
-        const width = image.naturalWidth || image.width;
-        const height = image.naturalHeight || image.height;
-        const scale = fit(canvas.width * fraction / width, canvas.height * fraction / height);
-        const scaledWidth = width * scale;
-        const scaledHeight = height * scale;
-        preview.drawImage(image, (canvas.width - scaledWidth) / 2, (canvas.height - scaledHeight) * verticalAnchor, scaledWidth, scaledHeight);
+    function drawPhoto(image) {
+        const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        preview.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     }
 
-    function logoBounds() {
-        const width = canvas.width * Number(logoSize.value) / 100;
-        const height = width * logo.naturalHeight / logo.naturalWidth;
-        return {
-            width,
-            height,
-            x: (canvas.width - width) * Number(logoX.value) / 100,
-            y: (canvas.height - height) * Number(logoY.value) / 100,
-        };
-    }
+    function bindLayer(name, image, options) {
+        const xPosition = document.getElementById(`${name}-x`);
+        const yPosition = document.getElementById(`${name}-y`);
+        const size = document.getElementById(`${name}-size`);
+        const handle = document.getElementById(`${name}-drag`);
+        let drag = null;
 
-    function drawLogo() {
-        const { x, y, width, height } = logoBounds();
-        preview.drawImage(logo, x, y, width, height);
-        Object.assign(logoDrag.style, {
-            left: `${x / canvas.width * 100}%`,
-            top: `${y / canvas.height * 100}%`,
-            width: `${width / canvas.width * 100}%`,
-            height: `${height / canvas.height * 100}%`,
+        function bounds() {
+            const sourceWidth = image.naturalWidth || image.width;
+            const sourceHeight = image.naturalHeight || image.height;
+            const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight) * size.valueAsNumber / 100;
+            const width = sourceWidth * scale;
+            const height = sourceHeight * scale;
+            return { width, height, x: (canvas.width - width) * xPosition.valueAsNumber / 100, y: (canvas.height - height) * yPosition.valueAsNumber / 100 };
+        }
+
+        handle.addEventListener("pointerdown", event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            drag = { ...bounds(), id: event.pointerId, clientX: event.clientX, clientY: event.clientY };
+            handle.setPointerCapture(event.pointerId);
         });
+        handle.addEventListener("pointermove", event => {
+            if (drag?.id !== event.pointerId) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = drag.x + (event.clientX - drag.clientX) * canvas.width / rect.width;
+            const y = drag.y + (event.clientY - drag.clientY) * canvas.height / rect.height;
+            xPosition.value = Math.round(x * 100 / (canvas.width - drag.width));
+            yPosition.value = Math.round(y * 100 / (canvas.height - drag.height));
+            renderPreview();
+        });
+        handle.addEventListener("lostpointercapture", () => { drag = null; });
+        options.addEventListener("input", renderPreview);
+
+        return (visible, shadow) => {
+            handle.hidden = !visible;
+            options.hidden = !visible;
+            if (!visible) return;
+            const { x, y, width, height } = bounds();
+            preview.save();
+            if (shadow) {
+                preview.shadowColor = shadow;
+                preview.shadowBlur = 12;
+            }
+            preview.drawImage(image, x, y, width, height);
+            preview.restore();
+            Object.assign(handle.style, {
+                left: `${x / canvas.width * 100}%`, top: `${y / canvas.height * 100}%`,
+                width: `${width / canvas.width * 100}%`, height: `${height / canvas.height * 100}%`,
+            });
+        };
     }
 
     function renderPreview() {
@@ -204,13 +241,12 @@
         const photo = editable && uploadedPhoto.image;
         const showLogo = editable && logoEnabled.checked && logoReady;
         compositionOptions.hidden = !editable;
-        logoOptions.hidden = !showLogo;
-        logoDrag.hidden = !showLogo;
-
-        let image = uploadedCertificate.image;
+        const showText = mode === "image" && extracted.layer.width > 0;
+        const transparent = mode === "image" && !photo;
+        let showTemplate = false;
         let label = "";
-        let text = image ? "기존 기록증 이미지" : "기록증 이미지를 선택해 주세요.";
-        let filename = image ? "MRC-기록증-편집.png" : "";
+        let text = showText ? "기록증에서 추출한 글자" : "기록증 이미지를 선택해 주세요.";
+        let filename = showText ? `MRC-기록증-${photo ? "합성" : "글자"}.png` : "";
         if (mode === "manual") {
             const record = readManualRecord();
             const ready = hasMetrics(record.distanceKm, record.durationSeconds) && record.date;
@@ -219,25 +255,30 @@
                 ? "개인 기록 카드를 저장할 수 있어요."
                 : "거리, 유효한 시간, 날짜를 입력해 주세요.";
             if (manualStatus.textContent !== message) manualStatus.textContent = message;
-            text = drawCertificate(record, true);
-            image = template;
+            text = drawCertificate(record, photo);
+            showTemplate = true;
             filename = ready ? `MRC-${record.date}.png` : "";
         } else if (mode === "official") {
-            label = selectedRecord ? "" : "예시";
-            text = drawCertificate(selectedRecord || sample, false);
-            image = template;
-            filename = selectedRecord ? `${selectedRecord.id}${photo || showLogo ? "-편집" : ""}.png` : "";
+            text = "발급번호를 입력해 기록을 조회해 주세요.";
+            if (selectedRecord) {
+                text = drawCertificate(selectedRecord, photo);
+                showTemplate = true;
+                filename = `${selectedRecord.id}${photo || showLogo ? "-편집" : ""}.png`;
+            }
         }
 
-        preview.fillStyle = "#20211e";
-        preview.fillRect(0, 0, canvas.width, canvas.height);
-        if (photo) drawImageFit(photo, 1, 0.5, Math.max);
-        if (image) drawImageFit(image, photo ? 0.59 : 1, photo ? 0.9 : 0.5, Math.min);
-        if (showLogo) drawLogo();
+        canvas.classList.toggle("is-transparent", transparent);
+        preview.clearRect(0, 0, canvas.width, canvas.height);
+        if (photo) drawPhoto(photo);
+        if (showTemplate) preview.drawImage(template, 0, 0);
+        const textShadow = photo ? (extracted.isDark() ? "#fff" : "#000") : null;
+        textLayer(showText, textShadow);
+        logoLayer(showLogo);
 
         previewLabel.hidden = !label;
         previewLabel.textContent = label;
-        emptyPreview.hidden = Boolean(image || photo);
+        emptyPreview.hidden = Boolean(showTemplate || showText || photo);
+        emptyPreview.textContent = mode === "official" ? text : "기록증에서 추출한 글자가 여기에 표시됩니다.";
         description.textContent = [text, photo && "배경 사진", showLogo && "MRC 로고"].filter(Boolean).join(", ");
         if ((editable && uploadedPhoto.loading) || (mode === "image" && uploadedCertificate.loading)) filename = "";
         downloadButton.disabled = saving || !filename;
@@ -250,37 +291,46 @@
         renderPreview();
     }
 
-    function bindImagePicker(prefix, upload, prompt) {
+    function bindImagePicker(prefix, upload, prompt, onImageChange) {
         const input = document.getElementById(`${prefix}-file`);
         const remove = document.getElementById(`${prefix}-remove`);
         const message = document.getElementById(`${prefix}-status`);
         let revision = 0;
+
+        function setImage(image) {
+            if (onImageChange) onImageChange(image);
+            else upload.image = image;
+        }
 
         input.addEventListener("change", async () => {
             const file = input.files[0];
             if (!file) return;
 
             const currentRevision = ++revision;
-            upload.image = null;
             upload.loading = true;
+            setImage(null);
             remove.hidden = false;
             message.textContent = "이미지를 여는 중입니다.";
             renderPreview();
 
-            const url = URL.createObjectURL(file);
+            let url;
             try {
+                if (!/\.(png|jpe?g|webp)$/i.test(file.name) || (file.type && !/^image\/(png|jpeg|webp)$/.test(file.type))) {
+                    throw new Error("Unsupported image file");
+                }
+                url = URL.createObjectURL(file);
                 const image = new Image();
                 image.src = url;
                 await image.decode();
                 if (revision !== currentRevision) return;
-                upload.image = image;
+                setImage(image);
                 message.textContent = "";
             } catch {
                 if (revision === currentRevision) {
                     message.textContent = "이미지를 열지 못했습니다. PNG, JPG, WebP 파일을 확인해 주세요.";
                 }
             } finally {
-                URL.revokeObjectURL(url);
+                if (url) URL.revokeObjectURL(url);
                 if (revision === currentRevision) {
                     upload.loading = false;
                     renderPreview();
@@ -291,8 +341,8 @@
         remove.addEventListener("click", () => {
             revision++;
             input.value = "";
-            upload.image = null;
             upload.loading = false;
+            setImage(null);
             remove.hidden = true;
             message.textContent = prompt;
             renderPreview();
@@ -319,6 +369,7 @@
             status.textContent = "";
             idInput.disabled = false;
             searchButton.disabled = false;
+            officialMode.hidden = false;
         } catch {
             records.clear();
             status.textContent = "발급 목록을 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
@@ -352,25 +403,8 @@
     });
     sources.manual.addEventListener("input", renderPreview);
     logoEnabled.addEventListener("change", renderPreview);
-    logoOptions.addEventListener("input", renderPreview);
-    bindImagePicker("source", uploadedCertificate, "PNG, JPG, WebP 파일을 선택해 주세요.");
+    bindImagePicker("source", uploadedCertificate, "PNG, JPG, WebP 파일을 선택해 주세요.", extracted.setImage);
     bindImagePicker("photo", uploadedPhoto, "");
-
-    logoDrag.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        drag = { ...logoBounds(), pointer: event.pointerId, clientX: event.clientX, clientY: event.clientY };
-        logoDrag.setPointerCapture(event.pointerId);
-    });
-    logoDrag.addEventListener("pointermove", event => {
-        if (!drag || drag.pointer !== event.pointerId) return;
-        const bounds = canvas.getBoundingClientRect();
-        const x = drag.x + (event.clientX - drag.clientX) * canvas.width / bounds.width;
-        const y = drag.y + (event.clientY - drag.clientY) * canvas.height / bounds.height;
-        logoX.value = Math.round(x * 100 / (canvas.width - drag.width));
-        logoY.value = Math.round(y * 100 / (canvas.height - drag.height));
-        renderPreview();
-    });
-    logoDrag.addEventListener("lostpointercapture", () => { drag = null; });
 
     downloadButton.addEventListener("click", async () => {
         if (saving) return;
@@ -379,6 +413,7 @@
         downloadStatus.textContent = "";
         try {
             await document.fonts.ready;
+            extracted.flush();
             const filename = renderPreview();
             if (!filename) return;
             const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));

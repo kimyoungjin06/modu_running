@@ -50,7 +50,7 @@
 
 .certificate-modes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
     gap: 4px;
     min-width: 0;
     margin: 0 0 14px;
@@ -99,13 +99,18 @@
     font-size: 1.08rem;
 }
 
+.certificate-ranges h3 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
 .certificate-field-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
-.certificate-fields label:not(.certificate-checkbox) > input {
+.certificate-fields label:not(.certificate-checkbox) > :is(input, select) {
     display: block;
     margin-top: 6px;
 }
@@ -128,6 +133,7 @@
 }
 
 .certificate-form input:not([type="checkbox"], [type="range"]),
+.certificate-form select,
 .certificate-button {
     width: 100%;
     min-height: 48px;
@@ -137,7 +143,8 @@
     font: inherit;
 }
 
-.certificate-form input:not([type="checkbox"], [type="range"]) {
+.certificate-form input:not([type="checkbox"], [type="range"]),
+.certificate-form select {
     min-width: 0;
     border-color: #636571;
     color: #fff;
@@ -204,7 +211,8 @@
 }
 
 #photo-status:empty,
-#source-status:empty {
+#source-status:empty,
+#extract-status:empty {
     display: none;
 }
 
@@ -234,6 +242,8 @@
 }
 
 .certificate-form input:focus-visible,
+.certificate-form select:focus-visible,
+.certificate-coordinates summary:focus-visible,
 .certificate-button:focus-visible,
 .certificate-secondary:focus-visible,
 .certificate-modes input:focus-visible + span {
@@ -285,6 +295,39 @@
     border-radius: 3px;
 }
 
+.certificate-crop-frame {
+    position: relative;
+    justify-self: center;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #343641;
+}
+
+#extract-source {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 280px;
+    object-fit: contain;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+#extract-selection {
+    position: absolute;
+    box-shadow: inset 0 0 0 2px #f5bc00, 0 0 0 600px rgb(19 21 28 / 60%);
+    pointer-events: none;
+}
+
+.certificate-coordinates summary {
+    margin-bottom: 6px;
+    color: #ffd451;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
 #certificate-preview-empty {
     position: absolute;
     inset: 50% 18px auto;
@@ -296,20 +339,20 @@
     pointer-events: none;
 }
 
-#logo-drag {
+.certificate-layer-drag {
     position: absolute;
     touch-action: none;
     cursor: grab;
 }
 
-#logo-drag:hover,
-#logo-drag:active {
+.certificate-layer-drag:hover,
+.certificate-layer-drag:active {
     outline: 2px dashed #fff;
     outline-offset: -2px;
     box-shadow: inset 0 0 0 3px #20211e;
 }
 
-#logo-drag:active {
+.certificate-layer-drag:active {
     cursor: grabbing;
 }
 
@@ -318,6 +361,10 @@
     width: 100%;
     height: auto;
     background: #fff8e6;
+}
+
+#certificate-image.is-transparent {
+    background: conic-gradient(#2d3039 25%, #20222a 0 50%, #2d3039 0 75%, #20222a 0) 0 0 / 22px 22px;
 }
 
 .certificate-download {
