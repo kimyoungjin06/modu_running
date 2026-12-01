@@ -1,5 +1,6 @@
 import { createCertificateText } from "./certificate-text.js";
 import { createPhotoFrame } from "./certificate-photo.js";
+import { createInkControls, paintInk } from "./certificate-ink.js";
 
 (() => {
     const form = document.getElementById("certificate-form");
@@ -57,6 +58,7 @@ import { createPhotoFrame } from "./certificate-photo.js";
     const logoLayer = bindLayer("logo", logo, logoOptions);
     const textLayer = bindLayer("text", extracted.layer, textOptions);
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
+    const inkControls = createInkControls(renderPreview);
 
     function isDate(value) {
         if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -104,11 +106,17 @@ import { createPhotoFrame } from "./certificate-photo.js";
         };
     }
 
-    function drawText(value, x, y, { size, weight = 500, color = ink, align = "center", maxWidth = 860 }) {
+    function drawText(value, x, y, { size, weight = 500, color = ink, align = "center", maxWidth = 860, effect }) {
         context.fillStyle = color;
         context.textAlign = align;
         context.textBaseline = "middle";
         context.font = `${weight} ${size}px ${fontFamily}`;
+        if (effect?.kind === "outline") {
+            context.strokeStyle = effect.color;
+            context.lineJoin = "round";
+            context.lineWidth = effect.size * 2;
+            context.strokeText(value, x, y, maxWidth);
+        }
         context.fillText(value, x, y, maxWidth);
     }
 
@@ -123,15 +131,19 @@ import { createPhotoFrame } from "./certificate-photo.js";
 
         if (withPhoto) {
             context.save();
-            context.shadowColor = "#000";
-            context.shadowBlur = 15;
-            drawText(record.event || "러닝 기록", center, 984, { size: 69, weight: 900, color: "#fff" });
+            const effect = inkControls.style(true, false);
+            const foreground = { color: "#fff", effect };
+            if (effect?.kind === "shadow") {
+                context.shadowColor = effect.color;
+                context.shadowBlur = effect.size;
+            }
+            drawText(record.event || "러닝 기록", center, 984, { size: 69, weight: 900, ...foreground });
             const dateLine = [record.name, details.date, record.id].filter(Boolean).join(" · ");
-            drawText(dateLine, center, 1062, { size: 33, color: "#fff" });
+            drawText(dateLine, center, 1062, { size: 33, ...foreground });
             metrics.forEach(([label, value], index) => {
                 const x = center + (index - 1) * 318;
-                drawText(label, x, 1162, { size: 32, weight: 700, color: "#fff", maxWidth: 285 });
-                drawText(value, x, 1232, { size: 54, weight: 900, color: "#fff", maxWidth: 285 });
+                drawText(label, x, 1162, { size: 32, weight: 700, maxWidth: 285, ...foreground });
+                drawText(value, x, 1232, { size: 54, weight: 900, maxWidth: 285, ...foreground });
             });
             context.restore();
             return summary;
@@ -223,18 +235,12 @@ import { createPhotoFrame } from "./certificate-photo.js";
         handle.addEventListener("lostpointercapture", () => { drag = null; });
         options.addEventListener("input", renderPreview);
 
-        return (visible, shadow) => {
+        return (visible, effect, revision) => {
             handle.hidden = !visible;
             options.hidden = !visible;
             if (!visible) return;
             const { x, y, width, height } = bounds();
-            preview.save();
-            if (shadow) {
-                preview.shadowColor = shadow;
-                preview.shadowBlur = 12;
-            }
-            preview.drawImage(image, x, y, width, height);
-            preview.restore();
+            paintInk(preview, image, { x, y, width, height }, effect, revision);
             Object.assign(handle.style, {
                 left: `${x / canvas.width * 100}%`, top: `${y / canvas.height * 100}%`,
                 width: `${width / canvas.width * 100}%`, height: `${height / canvas.height * 100}%`,
@@ -282,8 +288,8 @@ import { createPhotoFrame } from "./certificate-photo.js";
         preview.clearRect(0, 0, canvas.width, canvas.height);
         photoFrame.draw(Boolean(photo));
         if (showTemplate) drawTemplate(Boolean(photo));
-        const textShadow = photo ? (extracted.isDark() ? "#fff" : "#000") : null;
-        textLayer(showText, textShadow);
+        inkControls.show(showText || Boolean(photo && showTemplate));
+        textLayer(showText, inkControls.style(Boolean(photo), extracted.isDark()), extracted.revision);
         logoLayer(showLogo);
 
         previewLabel.hidden = !label;

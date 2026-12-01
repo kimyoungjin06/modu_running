@@ -19,6 +19,7 @@ export function createCertificateText(onChange) {
     const layerContext = layer.getContext("2d");
     let drag = null;
     let nextFrame = 0;
+    let revision = 0;
     layer.width = 0;
 
     function readArea() {
@@ -74,6 +75,7 @@ export function createCertificateText(onChange) {
         layer.width = maxX < 0 ? 0 : maxX - minX + 1;
         layer.height = maxY < 0 ? 0 : maxY - minY + 1;
         if (layer.width) layerContext.putImageData(pixels, -minX, -minY);
+        revision++;
         status.textContent = layer.width ? "" : "이 영역에서 글자가 보이지 않습니다. 글자 밝기나 제거 강도를 바꿔 주세요.";
         onChange();
     }
@@ -165,5 +167,5 @@ export function createCertificateText(onChange) {
         extract();
     }
 
-    return { layer, setImage, flush, isDark: () => color.value === "black" };
+    return { layer, setImage, flush, get revision() { return revision; }, isDark: () => color.value === "black" };
 }

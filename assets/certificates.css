@@ -305,6 +305,32 @@
     font: inherit;
 }
 
+.certificate-preview-settings {
+    margin-top: 12px;
+    border: 1px solid #41434e;
+    border-radius: 10px;
+    padding-inline: 10px;
+    font-size: 0.86rem;
+}
+
+.certificate-preview-settings summary {
+    align-content: center;
+    min-height: 44px;
+    color: #ffd451;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.certificate-preview-settings > div {
+    padding-bottom: 10px;
+}
+
+.certificate-preview-settings select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
 .certificate-tool-button {
     cursor: pointer;
 }
@@ -315,7 +341,7 @@
     border-color: #ffd451;
 }
 
-.certificate-preview :is(button, select, input):focus-visible {
+.certificate-preview :is(button, select, summary, input):focus-visible {
     outline: 2px solid #ffd451;
     outline-offset: 3px;
 }

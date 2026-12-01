@@ -151,6 +151,20 @@
                 <label>사진 세로 위치 <input id="photo-y" type="range" min="0" max="100" value="50"></label>
                 <button id="photo-reset" class="certificate-secondary" type="button">사진 구도 초기화</button>
             </div>
+            <details id="ink-settings" class="certificate-preview-settings" hidden>
+                <summary>글자 가독성</summary>
+                <div class="certificate-ranges">
+                    <label>글자 효과
+                        <select id="ink-effect">
+                            <option value="auto">기본값</option>
+                            <option value="none">없음</option>
+                            <option value="shadow">그림자</option>
+                            <option value="outline">외곽선</option>
+                        </select>
+                    </label>
+                    <label id="ink-strength-field" hidden>강도 <input id="ink-strength" type="range" min="0" max="100" value="55"></label>
+                </div>
+            </details>
             <p id="certificate-description" class="sr-only">예시 기록증</p>
             <button id="certificate-download" class="certificate-button certificate-download" type="button" disabled>PNG 다운로드</button>
             <p id="download-status" class="certificate-status" role="status"></p>
