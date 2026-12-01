@@ -1,4 +1,5 @@
 import { createCertificateText } from "./certificate-text.js";
+import { createPhotoFrame } from "./certificate-photo.js";
 
 (() => {
     const form = document.getElementById("certificate-form");
@@ -26,6 +27,7 @@ import { createCertificateText } from "./certificate-text.js";
     const emptyPreview = document.getElementById("certificate-preview-empty");
     const description = document.getElementById("certificate-description");
     const canvas = document.getElementById("certificate-image");
+    const outputRatio = document.getElementById("output-ratio");
     const downloadButton = document.getElementById("certificate-download");
     const downloadStatus = document.getElementById("download-status");
     const logo = new Image();
@@ -54,6 +56,7 @@ import { createCertificateText } from "./certificate-text.js";
     const extracted = createCertificateText(renderPreview);
     const logoLayer = bindLayer("logo", logo, logoOptions);
     const textLayer = bindLayer("text", extracted.layer, textOptions);
+    const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
 
     function isDate(value) {
         if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -174,11 +177,17 @@ import { createCertificateText } from "./certificate-text.js";
         return summary;
     }
 
-    function drawPhoto(image) {
-        const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-        const width = image.naturalWidth * scale;
-        const height = image.naturalHeight * scale;
-        preview.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+    function drawTemplate(withPhoto) {
+        if (withPhoto) {
+            preview.drawImage(template, 0, canvas.height - template.height);
+            return;
+        }
+        const scale = Math.min(canvas.width / template.width, canvas.height / template.height);
+        const width = template.width * scale;
+        const height = template.height * scale;
+        preview.fillStyle = "#f5ead1";
+        preview.fillRect(0, 0, canvas.width, canvas.height);
+        preview.drawImage(template, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     }
 
     function bindLayer(name, image, options) {
@@ -234,6 +243,8 @@ import { createCertificateText } from "./certificate-text.js";
     }
 
     function renderPreview() {
+        const height = Number(outputRatio.value);
+        if (canvas.height !== height) canvas.height = height;
         const mode = modes.querySelector(":checked").value;
         for (const [name, section] of Object.entries(sources)) section.hidden = name !== mode;
 
@@ -269,8 +280,8 @@ import { createCertificateText } from "./certificate-text.js";
 
         canvas.classList.toggle("is-transparent", transparent);
         preview.clearRect(0, 0, canvas.width, canvas.height);
-        if (photo) drawPhoto(photo);
-        if (showTemplate) preview.drawImage(template, 0, 0);
+        photoFrame.draw(Boolean(photo));
+        if (showTemplate) drawTemplate(Boolean(photo));
         const textShadow = photo ? (extracted.isDark() ? "#fff" : "#000") : null;
         textLayer(showText, textShadow);
         logoLayer(showLogo);
@@ -403,8 +414,12 @@ import { createCertificateText } from "./certificate-text.js";
     });
     sources.manual.addEventListener("input", renderPreview);
     logoEnabled.addEventListener("change", renderPreview);
+    outputRatio.addEventListener("change", renderPreview);
     bindImagePicker("source", uploadedCertificate, "PNG, JPG, WebP 파일을 선택해 주세요.", extracted.setImage);
-    bindImagePicker("photo", uploadedPhoto, "");
+    bindImagePicker("photo", uploadedPhoto, "", image => {
+        uploadedPhoto.image = image;
+        photoFrame.setImage(image);
+    });
 
     downloadButton.addEventListener("click", async () => {
         if (saving) return;
