@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="모두의러닝 공식 기록증을 조회하거나 러닝 기록을 직접 입력해 사진과 합성할 수 있습니다.">
+    <meta name="theme-color" content="#13151c">
+    <title>크루 공식 기록증 | MODU RUNNING</title>
+    <link rel="icon" type="image/png" href="img/icon1.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/navigation.css">
+    <link rel="stylesheet" href="assets/certificates.css">
+</head>
+<body class="certificate-page">
+    <header class="site-header" data-site-header>
+        <a class="site-brand" href="index.html" aria-label="모두의러닝 홈">
+            <img src="img/icon1.png" alt="">
+            <span>MODU RUNNING</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">
+            <span class="sr-only">메뉴 열기</span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </button>
+        <nav class="site-navigation" id="site-navigation" aria-label="주요 메뉴">
+            <a href="index.html">홈</a>
+            <a href="index.html#schedule">일정</a>
+            <a href="training.html">훈련 노트</a>
+            <a href="pace-calculator.html">계산기</a>
+            <a href="races.html">대회</a>
+            <a href="archive.html">기록</a>
+            <a href="certificates.html" aria-current="page">기록증</a>
+            <a href="index.html#feedback">소통</a>
+        </nav>
+    </header>
+
+    <main class="certificate-main">
+        <div class="certificate-lookup">
+            <h1>크루 공식 기록증</h1>
+            <p class="certificate-intro">공식 기록증을 조회하거나, 내 러닝 기록을 사진과 함께 남겨보세요.</p>
+
+            <fieldset class="certificate-modes" id="certificate-modes" disabled>
+                <legend class="sr-only">기록 가져오기</legend>
+                <label><input class="sr-only" type="radio" name="certificate-mode" value="official" checked><span>공식 조회</span></label>
+                <label><input class="sr-only" type="radio" name="certificate-mode" value="manual"><span>직접 입력</span></label>
+                <label><input class="sr-only" type="radio" name="certificate-mode" value="image"><span>기록증 이미지</span></label>
+            </fieldset>
+
+            <div id="official-source">
+                <form id="certificate-form" class="certificate-form">
+                    <label for="certificate-id">발급번호</label>
+                    <p id="certificate-hint">크루 운영진이 안내한 발급번호를 입력해 주세요.</p>
+                    <input id="certificate-id" name="certificate-id" type="text" maxlength="48" placeholder="MRC-2026-0001" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="certificate-hint" required disabled>
+                    <button id="certificate-search" class="certificate-button" type="submit" disabled>기록 조회 <span aria-hidden="true">→</span></button>
+                </form>
+                <p id="certificate-status" class="certificate-status" role="status">발급 목록을 불러오는 중입니다.</p>
+            </div>
+
+            <section id="manual-source" class="certificate-form certificate-fields" aria-label="러닝 기록 직접 입력" hidden>
+                <div class="certificate-field-pair">
+                    <label>거리 (km)<input id="manual-distance" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="10" required></label>
+                    <label>완주 시간<input id="manual-time" type="text" maxlength="12" placeholder="45:18" aria-describedby="manual-time-hint" required></label>
+                </div>
+                <p id="manual-time-hint">시간은 분:초 또는 시:분:초로 입력해 주세요.</p>
+                <label>러닝 날짜<input id="manual-date" type="date" required></label>
+                <label>이름 (선택)<input id="manual-name" type="text" maxlength="48" autocomplete="name"></label>
+                <label>러닝 이름 (선택)<input id="manual-event" type="text" maxlength="80" placeholder="예시 · 성수 10K"></label>
+                <p id="manual-status" class="certificate-status" role="status">거리, 시간, 날짜를 입력하면 개인 기록 카드를 저장할 수 있어요.</p>
+            </section>
+
+            <section id="image-source" class="certificate-form certificate-fields" aria-label="기록증 이미지 가져오기" hidden>
+                <label>기존 기록증 이미지<input id="source-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                <button id="source-remove" class="certificate-secondary" type="button" hidden>기록증 이미지 제거</button>
+                <p id="source-status" class="certificate-status" role="status">PNG, JPG, WebP 파일을 선택해 주세요.</p>
+            </section>
+
+            <section id="composition-options" class="certificate-form certificate-fields" aria-labelledby="composition-title" hidden>
+                <h2 id="composition-title">사진과 로고</h2>
+                <label>배경 사진<input id="photo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                <button id="photo-remove" class="certificate-secondary" type="button" hidden>배경 사진 제거</button>
+                <p id="photo-status" class="certificate-status" role="status"></p>
+                <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
+                <div id="logo-options" class="certificate-ranges" hidden>
+                    <p>미리보기에서 로고를 드래그하거나 아래에서 조정하세요.</p>
+                    <label>가로 위치 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
+                    <label>세로 위치 <input id="logo-y" type="range" min="0" max="100" value="5"></label>
+                    <label>로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
+                </div>
+            </section>
+
+            <noscript><p>기록증을 조회하고 편집하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+        </div>
+
+        <section class="certificate-preview" aria-labelledby="preview-title">
+            <div class="certificate-preview-heading">
+                <h2 id="preview-title">기록증 미리보기</h2>
+                <span id="preview-label">예시</span>
+            </div>
+            <div class="certificate-canvas-wrap">
+                <canvas id="certificate-image" width="1080" height="1350" role="img" aria-labelledby="certificate-description">기록증 미리보기</canvas>
+                <p id="certificate-preview-empty" aria-hidden="true" hidden>기록증 이미지를 선택하면 여기에 표시됩니다.</p>
+                <div id="logo-drag" aria-hidden="true" hidden></div>
+            </div>
+            <p id="certificate-description" class="sr-only">예시 기록증</p>
+            <button id="certificate-download" class="certificate-button certificate-download" type="button" disabled>PNG 다운로드</button>
+            <p id="download-status" class="certificate-status" role="status"></p>
+        </section>
+    </main>
+
+    <script src="assets/navigation.js"></script>
+    <script src="assets/certificates.js"></script>
+</body>
+</html>

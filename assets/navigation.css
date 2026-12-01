@@ -109,7 +109,7 @@
     transition: transform 160ms ease, opacity 160ms ease;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
     .site-header {
         top: 10px;
         width: calc(100% - 24px);
