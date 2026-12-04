@@ -45,9 +45,10 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const downloadButton = document.getElementById("certificate-download");
     const downloadStatus = document.getElementById("download-status");
     const logo = new Image();
+    const templateSize = { width: canvas.width, height: canvas.height };
     const template = document.createElement("canvas");
-    template.width = canvas.width;
-    template.height = canvas.height;
+    template.width = templateSize.width;
+    template.height = templateSize.height;
     const context = template.getContext("2d");
     const preview = canvas.getContext("2d");
 
@@ -267,8 +268,13 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     }
 
     function drawCertificate(record, withPhoto) {
+        const landscapeCard = !withPhoto && canvas.width > canvas.height;
+        const width = landscapeCard ? canvas.width : templateSize.width;
+        const height = landscapeCard ? canvas.height : templateSize.height;
+        if (template.width !== width) template.width = width;
+        if (template.height !== height) template.height = height;
+
         const details = formatRecord(record);
-        const center = template.width / 2;
         const title = record.id ? "크루 공식 기록증" : "러닝 기록 카드";
         const footer = record.id ? `발급번호 ${record.id}` : "개인 기록";
         const metrics = [["거리", details.distance], ["완주 기록", details.time], ["평균 페이스", details.pace]];
@@ -277,42 +283,51 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
 
         if (withPhoto) return { summary, bounds: drawPhotoRecord(record, details, metrics) };
 
+        const center = templateSize.width / 2;
+        const widthScale = width / templateSize.width;
+        const heightScale = height / templateSize.height;
+        function drawCardText(value, x, y, { size, maxWidth = 860, ...style }) {
+            drawText(value, x * widthScale, y * heightScale, {
+                ...style, size: size * heightScale, maxWidth: maxWidth * widthScale,
+            });
+        }
+
         context.fillStyle = "#fff8e6";
-        context.fillRect(0, 0, template.width, template.height);
+        context.fillRect(0, 0, width, height);
         context.fillStyle = gold;
-        context.fillRect(0, 0, template.width, 20);
+        context.fillRect(0, 0, width, 20 * heightScale);
         context.strokeStyle = "#b39a60";
         context.lineWidth = 2;
-        context.strokeRect(44, 54, 992, 1250);
+        context.strokeRect(44 * widthScale, 54 * heightScale, 992 * widthScale, 1250 * heightScale);
 
         if (logoReady) {
-            const logoHeight = 86;
+            const logoHeight = 86 * heightScale;
             const logoWidth = logoHeight * logo.naturalWidth / logo.naturalHeight;
-            context.drawImage(logo, center - logoWidth / 2, 103, logoWidth, logoHeight);
+            context.drawImage(logo, (width - logoWidth) / 2, 103 * heightScale, logoWidth, logoHeight);
         }
-        drawText("MODU RUNNING", center, 222, { size: 29, weight: 900 });
+        drawCardText("MODU RUNNING", center, 222, { size: 29, weight: 900 });
 
-        drawText(title, center, 367, { size: 86, weight: 900 });
+        drawCardText(title, center, 367, { size: 86, weight: 900 });
         const caption = record.id ? "모두의러닝 크루에서 아래 러닝 기록을 확인합니다." : "직접 입력한 러닝 기록";
-        drawText(caption, center, 454, { size: 30, color: mutedInk });
+        drawCardText(caption, center, 454, { size: 30, color: mutedInk });
 
-        drawText("참가자", center, 557, { size: 26, weight: 700, color: mutedInk });
-        drawText(record.name || "러너", center, 633, { size: 66, weight: 900 });
-        drawText(record.event, center, 740, { size: 40, weight: 700 });
-        drawText(details.date, center, 797, { size: 30, color: mutedInk });
+        drawCardText("참가자", center, 557, { size: 26, weight: 700, color: mutedInk });
+        drawCardText(record.name || "러너", center, 633, { size: 66, weight: 900 });
+        drawCardText(record.event, center, 740, { size: 40, weight: 700 });
+        drawCardText(details.date, center, 797, { size: 30, color: mutedInk });
 
         context.fillStyle = "#20211e";
-        context.fillRect(94, 884, 892, 202);
+        context.fillRect(94 * widthScale, 884 * heightScale, 892 * widthScale, 202 * heightScale);
 
         metrics.forEach(([label, value], index) => {
             const x = center + (index - 1) * 288;
-            drawText(label, x, 947, { size: 28, weight: 700, color: gold, maxWidth: 258 });
-            drawText(value, x, 1014, { size: 45, weight: 900, color: "#fff8e6", maxWidth: 258 });
+            drawCardText(label, x, 947, { size: 28, weight: 700, color: gold, maxWidth: 258 });
+            drawCardText(value, x, 1014, { size: 45, weight: 900, color: "#fff8e6", maxWidth: 258 });
         });
 
         context.fillStyle = "#b39a60";
-        context.fillRect(94, 1158, 892, 2);
-        drawText(footer, center, 1225, { size: 31, weight: 700, color: mutedInk });
+        context.fillRect(94 * widthScale, 1158 * heightScale, 892 * widthScale, 2 * heightScale);
+        drawCardText(footer, center, 1225, { size: 31, weight: 700, color: mutedInk });
 
         return { summary };
     }
@@ -321,7 +336,8 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         if (bounds) {
             const width = bounds.right - bounds.left;
             const height = bounds.bottom - bounds.top;
-            const x = placement.x === null ? bounds.left : (canvas.width - width) * placement.x / 100;
+            const defaultX = canvas.width > template.width ? (canvas.width - width) / 2 : bounds.left;
+            const x = placement.x === null ? defaultX : (canvas.width - width) * placement.x / 100;
             const y = placement.y === null ? canvas.height - template.height + bounds.top : (canvas.height - height) * placement.y / 100;
             preview.drawImage(template, x - bounds.left, y - bounds.top);
             return { x, y, width, height };
@@ -428,10 +444,11 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     }
 
     function renderPreview() {
-        const height = Number(outputRatio.value);
-        if (canvas.height !== height) {
-            canvas.height = height;
-            canvasFrame.style.setProperty("--image-ratio", canvas.width / height);
+        const [width, height] = outputRatio.value.split("x").map(Number);
+        if (canvas.width !== width || canvas.height !== height) {
+            if (canvas.width !== width) canvas.width = width;
+            if (canvas.height !== height) canvas.height = height;
+            canvasFrame.style.setProperty("--image-ratio", width / height);
         }
         const mode = modes.querySelector(":checked").value;
         for (const [name, section] of Object.entries(sources)) section.hidden = name !== mode;

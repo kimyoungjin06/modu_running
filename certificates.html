@@ -43,9 +43,18 @@
             <div class="certificate-export-tools">
                 <label class="certificate-ratio">비율
                     <select id="output-ratio" aria-label="저장 비율">
-                        <option value="1350">4:5</option>
-                        <option value="1920">9:16</option>
-                        <option value="1080">1:1</option>
+                        <optgroup label="세로">
+                            <option value="1080x1350">4:5</option>
+                            <option value="1080x1920">9:16</option>
+                        </optgroup>
+                        <optgroup label="정사각형">
+                            <option value="1080x1080">1:1</option>
+                        </optgroup>
+                        <optgroup label="가로">
+                            <option value="1440x1080">4:3</option>
+                            <option value="1620x1080">3:2</option>
+                            <option value="1920x1080">16:9</option>
+                        </optgroup>
                     </select>
                 </label>
                 <button id="certificate-download" class="certificate-primary" type="button" disabled>PNG 저장</button>
