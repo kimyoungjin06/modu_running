@@ -444,7 +444,10 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     }
 
     function renderPreview() {
-        const [width, height] = outputRatio.value.split("x").map(Number);
+        // Older cached pages store the height without the width.
+        const dimensions = /^(?:(\d+)x)?(\d+)$/.exec(outputRatio.value);
+        const width = Number(dimensions?.[1]) || templateSize.width;
+        const height = Number(dimensions?.[2]) || templateSize.height;
         if (canvas.width !== width || canvas.height !== height) {
             if (canvas.width !== width) canvas.width = width;
             if (canvas.height !== height) canvas.height = height;
