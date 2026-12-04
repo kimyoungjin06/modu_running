@@ -300,6 +300,39 @@
             background: rgba(255, 255, 255, 0.5);
         }
 
+        .yut-teaser {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: clamp(10px, 2vw, 18px);
+            margin-top: 18px;
+            padding: clamp(10px, 2vw, 16px);
+            border: 1px solid #f5bc0066;
+            border-radius: 18px;
+            background: linear-gradient(110deg, #263752, #161c2d);
+            color: #fff5de;
+            text-decoration: none;
+        }
+
+        .yut-teaser:hover, .yut-teaser:focus-visible {
+            border-color: #ffd451;
+        }
+
+        .yut-teaser img {
+            display: block;
+            width: clamp(52px, 8vw, 84px);
+            height: auto;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: 50% 44%;
+            border-radius: 9px;
+        }
+
+        .yut-teaser-copy { display: grid; gap: 2px; }
+        .yut-teaser-status { color: #ffd451; font-size: 0.74rem; font-weight: 800; }
+        .yut-teaser-title { font-size: clamp(1rem, 2.6vw, 1.42rem); line-height: 1.2; word-break: keep-all; }
+        .yut-teaser-action { font-size: clamp(0.74rem, 1.9vw, 0.88rem); font-weight: 700; white-space: nowrap; }
+
         .album {
             margin-top: 24px;
             padding: 18px;
@@ -841,6 +874,15 @@
                 </div>
             </div>
         </section>
+
+        <a class="yut-teaser" href="yut.html">
+            <img src="img/jungnang-yut-board.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="">
+            <span class="yut-teaser-copy">
+                <span class="yut-teaser-status">Coming soon</span>
+                <strong class="yut-teaser-title">모두의윷놀이</strong>
+            </span>
+            <span class="yut-teaser-action">체험판 보기 <span aria-hidden="true">→</span></span>
+        </a>
 
         <section class="panel album" aria-label="자체대회 앨범">
             <div class="album-track-wrap" id="album-track-wrap">
