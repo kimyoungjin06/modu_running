@@ -221,15 +221,32 @@
                     <section id="panel-logo" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-logo" hidden>
                         <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
                         <div id="logo-options" class="certificate-fields" hidden>
-                            <p class="certificate-status">로고를 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
-                            <label class="certificate-inline-control certificate-slider">로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
-                            <details class="certificate-details">
-                                <summary>로고 위치</summary>
-                                <div class="certificate-field-pair">
-                                    <label>가로 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
-                                    <label>세로 <input id="logo-y" type="range" min="0" max="100" value="5"></label>
+                            <div class="certificate-inline">
+                                <label class="certificate-inline-control certificate-slider">로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
+                                <button class="certificate-tool-button" type="button" data-logo-x="50" data-logo-y="50" aria-pressed="false">정중앙</button>
+                            </div>
+                            <details id="logo-position" class="certificate-details">
+                                <summary>로고 정렬 및 위치</summary>
+                                <div class="certificate-fields">
+                                    <div class="certificate-logo-alignment" role="group" aria-label="가로 정렬">
+                                        <span>가로</span>
+                                        <button class="certificate-tool-button" type="button" data-logo-x="0" aria-pressed="false">왼쪽</button>
+                                        <button class="certificate-tool-button" type="button" data-logo-x="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-logo-x="100" aria-pressed="false">오른쪽</button>
+                                    </div>
+                                    <div class="certificate-logo-alignment" role="group" aria-label="세로 정렬">
+                                        <span>세로</span>
+                                        <button class="certificate-tool-button" type="button" data-logo-y="0" aria-pressed="false">위</button>
+                                        <button class="certificate-tool-button" type="button" data-logo-y="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-logo-y="100" aria-pressed="false">아래</button>
+                                    </div>
+                                    <div class="certificate-field-pair">
+                                        <label>가로 위치 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
+                                        <label>세로 위치 <input id="logo-y" type="range" min="0" max="100" value="5"></label>
+                                    </div>
                                 </div>
                             </details>
+                            <p class="certificate-status">로고를 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
                         </div>
                     </section>
                 </div>

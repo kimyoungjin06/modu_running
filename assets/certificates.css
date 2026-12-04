@@ -338,11 +338,27 @@
     padding-inline: 9px;
 }
 
-.certificate-region-picker .certificate-tool-button[aria-pressed="true"] {
+.certificate-tool-button[aria-pressed="true"] {
     border-color: #63502b;
     background: #403621;
     color: var(--editor-accent);
 }
+
+.certificate-logo-alignment {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 5px;
+}
+
+.certificate-logo-alignment span {
+    padding-right: 4px;
+    color: var(--editor-muted);
+    font-size: 0.81rem;
+    font-weight: 700;
+}
+
+.certificate-logo-alignment .certificate-tool-button { padding-inline: 4px; }
 
 .certificate-fields,
 .certificate-field-pair,

@@ -67,6 +67,18 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     let activeTool = "record";
     const extracted = createCertificateText(renderPreview);
     const logoArtwork = { image: logo, placement: { x: 94, y: 5, size: 16 } };
+    const logoPosition = document.getElementById("logo-position");
+    bindTapAction(logoPosition.querySelector("summary"), () => { logoPosition.open = !logoPosition.open; });
+    const logoAlignments = Array.from(logoOptions.querySelectorAll("[data-logo-x], [data-logo-y]"), button => {
+        const coordinates = Object.entries({ x: button.dataset.logoX, y: button.dataset.logoY })
+            .filter(([, value]) => value !== undefined)
+            .map(([axis, value]) => [axis, Number(value)]);
+        bindTapAction(button, () => {
+            for (const [axis, value] of coordinates) logoArtwork.placement[axis] = value;
+            renderPreview();
+        });
+        return { button, coordinates };
+    });
     const logoLayer = bindLayer("logo", () => logoArtwork, logoOptions);
     const textLayer = bindLayer("text", () => extracted.active, textOptions);
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
@@ -392,6 +404,12 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         textLayer(editingText);
         if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
         logoLayer(editingLogo);
+        if (editingLogo) {
+            for (const { button, coordinates } of logoAlignments) {
+                const pressed = coordinates.every(([axis, value]) => logoArtwork.placement[axis] === value);
+                button.setAttribute("aria-pressed", String(pressed));
+            }
+        }
 
         emptyPreview.hidden = Boolean(showTemplate || showText || photo);
         emptyPreview.textContent = mode === "official" ? text : "기록증에서 추출한 글자가 여기에 표시됩니다.";
