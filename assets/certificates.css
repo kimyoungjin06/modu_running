@@ -198,14 +198,59 @@
 
 #extract-source {
     background: #343741;
-    cursor: crosshair;
-    touch-action: none;
 }
 
 #extract-selection {
     position: absolute;
     box-shadow: inset 0 0 0 2px var(--editor-accent), 0 0 0 2000px #14161c99;
+    cursor: move;
+    touch-action: none;
+}
+
+#extract-selection [data-crop-edge] {
+    position: absolute;
+    z-index: 1;
+    top: var(--edge-y, 50%);
+    left: var(--edge-x, 50%);
+    width: clamp(14px, 30%, 32px);
+    height: clamp(14px, 30%, 32px);
+    transform: translate(-50%, -50%);
+}
+
+#extract-selection [data-crop-edge]::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--grip-width, 10px);
+    height: var(--grip-height, 10px);
+    border: 1px solid #332205;
+    border-radius: 3px;
+    background: var(--editor-accent);
+    content: "";
     pointer-events: none;
+    transform: translate(calc(-50% + var(--grip-x, 0px)), calc(-50% + var(--grip-y, 0px)));
+}
+
+#extract-selection :is([data-crop-edge="nw"], [data-crop-edge="w"], [data-crop-edge="sw"]) { --edge-x: 0%; --grip-x: 4px; }
+#extract-selection :is([data-crop-edge="ne"], [data-crop-edge="e"], [data-crop-edge="se"]) { --edge-x: 100%; --grip-x: -4px; }
+#extract-selection :is([data-crop-edge="nw"], [data-crop-edge="n"], [data-crop-edge="ne"]) { --edge-y: 0%; --grip-y: 4px; }
+#extract-selection :is([data-crop-edge="sw"], [data-crop-edge="s"], [data-crop-edge="se"]) { --edge-y: 100%; --grip-y: -4px; }
+#extract-selection :is([data-crop-edge="nw"], [data-crop-edge="se"]) { cursor: nwse-resize; }
+#extract-selection :is([data-crop-edge="ne"], [data-crop-edge="sw"]) { cursor: nesw-resize; }
+#extract-selection :is([data-crop-edge="n"], [data-crop-edge="s"]) { --grip-width: 20px; --grip-height: 6px; cursor: ns-resize; }
+#extract-selection :is([data-crop-edge="w"], [data-crop-edge="e"]) { --grip-width: 6px; --grip-height: 20px; cursor: ew-resize; }
+
+#certificate-canvas-wrap.can-pinch-text { touch-action: none; }
+
+#text-drag {
+    outline: 1px dashed var(--editor-accent);
+    outline-offset: 2px;
+}
+
+#text-drag::before {
+    position: absolute;
+    inset: -9px -6px;
+    content: "";
 }
 
 #certificate-preview-empty {

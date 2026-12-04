@@ -1,6 +1,7 @@
 import { createCertificateText } from "./certificate-text.js";
 import { createPhotoFrame } from "./certificate-photo.js";
 import { createInkControls, paintInk } from "./certificate-ink.js";
+import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.js";
 
 (() => {
     const form = document.getElementById("certificate-form");
@@ -83,10 +84,11 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         renderPreview();
     }
 
-    toolBar.addEventListener("click", event => {
-        const tab = event.target.closest("[data-tool]");
-        if (tab && tab.dataset.tool !== activeTool) selectTool(tab);
-    });
+    for (const tab of toolTabs) {
+        bindTapAction(tab, () => {
+            if (tab.dataset.tool !== activeTool) selectTool(tab);
+        });
+    }
     toolBar.addEventListener("keydown", event => {
         const index = toolTabs.indexOf(event.target);
         if (index < 0) return;
@@ -280,7 +282,7 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
     function bindLayer(name, getArtwork, options) {
         const inputs = Object.fromEntries(["x", "y", "size"].map(key => [key, document.getElementById(`${name}-${key}`)]));
         const handle = document.getElementById(`${name}-drag`);
-        let drag = null;
+        const canPinch = name === "text";
 
         function updatePlacement(artwork) {
             if (!artwork) return;
@@ -288,22 +290,28 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
             renderPreview();
         }
 
-        handle.addEventListener("pointerdown", event => {
-            if (!event.isPrimary || event.button !== 0) return;
-            const artwork = getArtwork();
-            drag = { ...layerBounds(artwork), artwork, id: event.pointerId, clientX: event.clientX, clientY: event.clientY };
-            handle.setPointerCapture(event.pointerId);
+        const stopGesture = bindCanvasGesture(canPinch ? canvasFrame : handle, canvas, {
+            limit: canPinch ? 2 : 1,
+            enabled: () => !handle.hidden,
+            start(center) {
+                const artwork = getArtwork();
+                if (!artwork || (!center.span && center.target !== handle)) return null;
+                return { ...layerBounds(artwork), artwork, center, size: artwork.placement.size };
+            },
+            move(gesture, center) {
+                if (gesture.artwork !== getArtwork()) return;
+                const scale = gesture.center.span > 0 ? center.span / gesture.center.span : 1;
+                const size = clamp(Math.round(gesture.size * scale), Number(inputs.size.min), Number(inputs.size.max));
+                const width = gesture.width * size / gesture.size;
+                const height = gesture.height * size / gesture.size;
+                const x = gesture.x + (gesture.width - width) / 2 + center.x - gesture.center.x;
+                const y = gesture.y + (gesture.height - height) / 2 + center.y - gesture.center.y;
+                inputs.size.value = size;
+                inputs.x.value = Math.round(x * 100 / (canvas.width - width));
+                inputs.y.value = Math.round(y * 100 / (canvas.height - height));
+                updatePlacement(gesture.artwork);
+            },
         });
-        handle.addEventListener("pointermove", event => {
-            if (drag?.id !== event.pointerId || drag.artwork !== getArtwork()) return;
-            const rect = canvas.getBoundingClientRect();
-            const x = drag.x + (event.clientX - drag.clientX) * canvas.width / rect.width;
-            const y = drag.y + (event.clientY - drag.clientY) * canvas.height / rect.height;
-            inputs.x.value = Math.round(x * 100 / (canvas.width - drag.width));
-            inputs.y.value = Math.round(y * 100 / (canvas.height - drag.height));
-            updatePlacement(drag.artwork);
-        });
-        handle.addEventListener("lostpointercapture", () => { drag = null; });
         for (const input of Object.values(inputs)) {
             input.addEventListener("input", () => updatePlacement(getArtwork()));
         }
@@ -311,7 +319,11 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         return visible => {
             handle.hidden = !visible;
             options.hidden = !visible;
-            if (!visible) return;
+            if (canPinch) canvasFrame.classList.toggle("can-pinch-text", visible);
+            if (!visible) {
+                stopGesture();
+                return;
+            }
             const artwork = getArtwork();
             for (const [key, input] of Object.entries(inputs)) input.value = artwork.placement[key];
             const { x, y, width, height } = layerBounds(artwork);
@@ -513,7 +525,7 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         photoFrame.setImage(image);
     });
 
-    downloadButton.addEventListener("click", async () => {
+    bindTapAction(downloadButton, async () => {
         if (saving) return;
         saving = true;
         downloadButton.disabled = true;

@@ -59,10 +59,14 @@
                 <div id="certificate-stage" class="certificate-stage">
                     <div id="certificate-original" class="certificate-artboard" hidden>
                         <div id="certificate-crop-frame" class="certificate-frame certificate-crop-frame">
-                            <canvas id="extract-source" role="img" aria-label="글자 영역을 선택할 기록증 원본"></canvas>
-                            <div id="extract-selection" aria-hidden="true"></div>
+                            <canvas id="extract-source" role="img" aria-label="선택 사각형으로 글자 영역을 조절할 기록증 원본"></canvas>
+                            <div id="extract-selection" aria-hidden="true" hidden>
+                                <span data-crop-edge="nw"></span><span data-crop-edge="n"></span><span data-crop-edge="ne"></span>
+                                <span data-crop-edge="w"></span><span data-crop-edge="e"></span>
+                                <span data-crop-edge="sw"></span><span data-crop-edge="s"></span><span data-crop-edge="se"></span>
+                            </div>
                         </div>
-                        <p class="certificate-stage-label">원본 · 글자 영역 선택</p>
+                        <p class="certificate-stage-label">원본 · 사각형 조절</p>
                     </div>
                     <div class="certificate-artboard certificate-result">
                         <div id="certificate-canvas-wrap" class="certificate-frame">
@@ -131,7 +135,7 @@
                                     <button id="extract-remove" class="certificate-tool-button" type="button" aria-label="선택 영역 삭제">삭제</button>
                                 </div>
                                 <p id="extract-status" class="certificate-status" role="status"></p>
-                                <details class="certificate-details">
+                                <details id="extract-settings" class="certificate-details">
                                     <summary>추출 설정</summary>
                                     <div class="certificate-fields">
                                         <div class="certificate-field-pair">
@@ -188,6 +192,7 @@
                         <p id="text-unavailable" class="certificate-status">기록증에서 글자를 추출하거나 배경 사진을 추가하면 글자를 편집할 수 있습니다.</p>
                         <label id="preview-region-field" class="certificate-inline-control" hidden>편집할 영역 <select id="preview-region"></select></label>
                         <div id="text-options" class="certificate-fields" hidden>
+                            <p class="certificate-status">글자는 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
                             <div class="certificate-field-pair">
                                 <label>글자색<select id="extract-color"><option value="white">흰색</option><option value="black">검정색</option></select></label>
                                 <label>글자 크기 <input id="text-size" type="range" min="10" max="96" value="78"></label>

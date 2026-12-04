@@ -1,26 +1,9 @@
+import { bindTapAction, clamp } from "./certificate-gestures.js";
+
 const maxSourceSide = 1800;
 
 function luminance(red, green, blue) {
     return red * 0.2126 + green * 0.7152 + blue * 0.0722;
-}
-
-function bindAreaAction(button, action) {
-    let origin = null;
-    button.addEventListener("touchstart", event => {
-        origin = event.touches.length === 1 ? event.changedTouches[0] : null;
-    }, { passive: true });
-    button.addEventListener("touchcancel", () => { origin = null; });
-    button.addEventListener("touchend", event => {
-        const start = origin;
-        const end = event.changedTouches[0];
-        origin = null;
-        if (button.disabled || !start || !end || event.touches.length || end.identifier !== start.identifier) return;
-        if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 8) return;
-        // Complete the tap directly after a crop gesture, which can suppress the browser's synthetic click.
-        event.preventDefault();
-        action();
-    }, { passive: false });
-    button.addEventListener("click", action);
 }
 
 export function createCertificateText(onChange) {
@@ -28,6 +11,7 @@ export function createCertificateText(onChange) {
     const source = document.getElementById("extract-source");
     const frame = document.getElementById("certificate-crop-frame");
     const selection = document.getElementById("extract-selection");
+    const settings = document.getElementById("extract-settings");
     const reset = document.getElementById("extract-reset");
     const tone = document.getElementById("extract-tone");
     const color = document.getElementById("extract-color");
@@ -51,7 +35,7 @@ export function createCertificateText(onChange) {
         image.width = image.height = 0;
         return {
             id: nextRegion++, image, selected, revision: 0,
-            area: [0, 0, 100, 100], tone: initialTone, color: "white", cutoff: 50,
+            area: selected ? [0, 0, 100, 100] : [20, 20, 80, 80], tone: initialTone, color: "white", cutoff: 50,
             placement: { x: 50, y: regions.length ? 14 : 92, size: 78 },
         };
     }
@@ -69,13 +53,13 @@ export function createCertificateText(onChange) {
         color.value = region.color;
         cutoff.value = region.cutoff;
         cutoff.disabled = region.tone === "transparent";
-        selection.hidden = !region.selected;
+        selection.hidden = false;
         previewArea(region.area);
         addRegion.disabled = !region.image.width;
         removeRegion.disabled = regions.length === 1 && !region.selected;
         status.textContent = region.selected
             ? (region.image.width ? "" : "이 영역에서 글자가 보이지 않습니다. 글자 밝기나 제거 강도를 바꿔 주세요.")
-            : "원본에서 새 글자 영역을 선택하세요.";
+            : "사각형을 옮기거나 모서리를 끌어 자를 영역을 맞추세요.";
     }
 
     function selectRegion(region) {
@@ -163,40 +147,52 @@ export function createCertificateText(onChange) {
         scheduleExtraction();
     }
 
-    function getPoint(event) {
-        const rect = source.getBoundingClientRect();
+    function adjustedArea(event) {
+        const [left, top, right, bottom] = drag.area;
+        const dx = Math.round((event.clientX - drag.x) * 100 / drag.width);
+        const dy = Math.round((event.clientY - drag.y) * 100 / drag.height);
+        const { edge } = drag;
+        if (!edge) {
+            const offsetX = clamp(dx, -left, 100 - right);
+            const offsetY = clamp(dy, -top, 100 - bottom);
+            return [left + offsetX, top + offsetY, right + offsetX, bottom + offsetY];
+        }
         return [
-            Math.round(Math.max(0, Math.min(100, (event.clientX - rect.left) * 100 / rect.width))),
-            Math.round(Math.max(0, Math.min(100, (event.clientY - rect.top) * 100 / rect.height))),
+            edge.includes("w") ? clamp(left + dx, 0, right - 1) : left,
+            edge.includes("n") ? clamp(top + dy, 0, bottom - 1) : top,
+            edge.includes("e") ? clamp(right + dx, left + 1, 100) : right,
+            edge.includes("s") ? clamp(bottom + dy, top + 1, 100) : bottom,
         ];
     }
 
-    function areaBetween(start, end) {
-        return [Math.min(start[0], end[0]), Math.min(start[1], end[1]), Math.max(start[0], end[0]), Math.max(start[1], end[1])];
-    }
-
-    source.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        drag = { id: event.pointerId, start: getPoint(event) };
-        source.setPointerCapture(event.pointerId);
+    selection.addEventListener("pointerdown", event => {
+        if (!active || drag || !event.isPrimary || event.button !== 0) return;
+        const { width, height } = source.getBoundingClientRect();
+        drag = {
+            region: active, id: event.pointerId, area: readArea(),
+            edge: event.target.dataset.cropEdge, x: event.clientX, y: event.clientY, width, height,
+        };
+        selection.setPointerCapture(event.pointerId);
     });
-    source.addEventListener("pointermove", event => {
+    selection.addEventListener("pointermove", event => {
+        if (drag?.id === event.pointerId && drag.region === active) previewArea(adjustedArea(event));
+    });
+    selection.addEventListener("pointerup", event => {
         if (drag?.id !== event.pointerId) return;
-        selection.hidden = false;
-        previewArea(areaBetween(drag.start, getPoint(event)));
-    });
-    source.addEventListener("pointerup", event => {
-        if (drag?.id !== event.pointerId) return;
-        const area = areaBetween(drag.start, getPoint(event));
-        if (area[2] > area[0] && area[3] > area[1]) writeArea(area);
-    });
-    source.addEventListener("lostpointercapture", () => {
+        if (drag.region === active) {
+            const area = adjustedArea(event);
+            if (!active.selected || area.some((value, index) => value !== drag.area[index])) writeArea(area);
+        }
         drag = null;
-        selection.hidden = !active?.selected;
-        previewArea(readArea());
+    });
+    selection.addEventListener("lostpointercapture", event => {
+        if (drag?.id !== event.pointerId) return;
+        drag = null;
+        if (active) previewArea(readArea());
     });
 
-    reset.addEventListener("click", () => writeArea([0, 0, 100, 100]));
+    bindTapAction(reset, () => writeArea([0, 0, 100, 100]));
+    bindTapAction(settings.querySelector("summary"), () => { settings.open = !settings.open; });
     ranges.forEach((range, index) => {
         range.addEventListener("input", () => {
             const opposite = ranges[(index + 2) % ranges.length].valueAsNumber;
@@ -208,14 +204,14 @@ export function createCertificateText(onChange) {
     [sourcePicker, previewPicker].forEach(picker => picker.addEventListener("change", () => {
         selectRegion(regions.find(region => region.id === Number(picker.value)));
     }));
-    bindAreaAction(addRegion, () => {
+    bindTapAction(addRegion, () => {
         const region = newRegion(false);
         regions.push(region);
         updatePickers();
         selectRegion(region);
         sourcePicker.focus();
     });
-    bindAreaAction(removeRegion, () => {
+    bindTapAction(removeRegion, () => {
         flush();
         const index = regions.indexOf(active);
         active.image.width = active.image.height = 0;
@@ -246,6 +242,8 @@ export function createCertificateText(onChange) {
         for (const region of regions) region.image.width = region.image.height = 0;
         regions = [];
         active = null;
+        drag = null;
+        selection.hidden = true;
         nextRegion = 1;
         status.textContent = "";
         if (!image) {
