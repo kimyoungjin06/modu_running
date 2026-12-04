@@ -24,7 +24,7 @@ export function bindTapAction(control, action) {
     });
 }
 
-export function bindCanvasGesture(surface, canvas, { enabled, start, move }) {
+export function bindCanvasGesture(surface, canvas, { enabled, start, move, end }) {
     const pointers = new Map();
     let anchor = null;
 
@@ -47,6 +47,7 @@ export function bindCanvasGesture(surface, canvas, { enabled, start, move }) {
     }
 
     function updateAnchor() {
+        if (anchor) end?.();
         anchor = pointers.size ? start(currentFrame()) : null;
     }
 
@@ -74,6 +75,7 @@ export function bindCanvasGesture(surface, canvas, { enabled, start, move }) {
     return () => {
         const captured = [...pointers.keys()];
         pointers.clear();
+        if (anchor) end?.();
         anchor = null;
         for (const id of captured) {
             if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);

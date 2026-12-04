@@ -28,6 +28,8 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const logoOptions = document.getElementById("logo-options");
     const textOptions = document.getElementById("text-options");
     const textAlignment = document.getElementById("certificate-text-alignment");
+    const recordHandle = document.getElementById("record-drag");
+    const recordDragHint = document.getElementById("record-drag-hint");
     const previewRegion = document.getElementById("preview-region");
     const toolBar = document.getElementById("certificate-tools");
     const toolTabs = Array.from(toolBar.querySelectorAll("[data-tool]"));
@@ -59,6 +61,8 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const ink = "#20211e";
     const mutedInk = "#545249";
     const gold = "#f5bc00";
+    const snapDistance = 8;
+    const snapReleaseDistance = 14;
     const records = new Map();
     let selectedRecord = null;
     const uploadedCertificate = { loading: false };
@@ -66,6 +70,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     let logoReady = false;
     let saving = false;
     let activeTool = "record";
+    let recordDragBounds = null;
     const extracted = createCertificateText(renderPreview);
     const logoArtwork = { image: logo, placement: { x: 94, y: 5, size: 16 } };
     const recordPlacements = { manual: { x: null, y: null }, official: { x: null, y: null } };
@@ -73,6 +78,11 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const updateTextAlignment = bindAlignment(textAlignment, getTextPlacement);
     const logoLayer = bindLayer("logo", () => logoArtwork, logoOptions);
     const textLayer = bindLayer("text", () => extracted.active, textOptions);
+    const stopRecordGesture = bindArtworkGesture(
+        recordHandle,
+        () => recordDragBounds && recordPlacements[modes.querySelector(":checked").value],
+        () => recordDragBounds,
+    );
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
     const inkControls = createInkControls(renderPreview);
 
@@ -311,10 +321,10 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         if (bounds) {
             const width = bounds.right - bounds.left;
             const height = bounds.bottom - bounds.top;
-            const x = placement.x === null ? 0 : (canvas.width - width) * placement.x / 100 - bounds.left;
-            const y = placement.y === null ? canvas.height - template.height : (canvas.height - height) * placement.y / 100 - bounds.top;
-            preview.drawImage(template, x, y);
-            return;
+            const x = placement.x === null ? bounds.left : (canvas.width - width) * placement.x / 100;
+            const y = placement.y === null ? canvas.height - template.height + bounds.top : (canvas.height - height) * placement.y / 100;
+            preview.drawImage(template, x - bounds.left, y - bounds.top);
+            return { x, y, width, height };
         }
         const scale = Math.min(canvas.width / template.width, canvas.height / template.height);
         const width = template.width * scale;
@@ -322,6 +332,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         preview.fillStyle = "#f5ead1";
         preview.fillRect(0, 0, canvas.width, canvas.height);
         preview.drawImage(template, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        return null;
     }
 
     function layerBounds({ image, placement }) {
@@ -331,6 +342,58 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         const width = sourceWidth * scale;
         const height = sourceHeight * scale;
         return { width, height, x: (canvas.width - width) * placement.x / 100, y: (canvas.height - height) * placement.y / 100 };
+    }
+
+    function positionDragHandle(handle, { x, y, width, height }) {
+        Object.assign(handle.style, {
+            left: `${x / canvas.width * 100}%`, top: `${y / canvas.height * 100}%`,
+            width: `${width / canvas.width * 100}%`, height: `${height / canvas.height * 100}%`,
+        });
+    }
+
+    function bindArtworkGesture(handle, getPlacement, getBounds, resize) {
+        const hideGuides = () => canvasFrame.classList.remove("snap-x", "snap-y");
+        return bindCanvasGesture(canvasFrame, canvas, {
+            enabled: () => !handle.hidden,
+            start(center) {
+                const placement = getPlacement();
+                if (!placement || (center.span ? !resize : center.target !== handle)) return null;
+                const display = canvas.getBoundingClientRect();
+                return {
+                    ...getBounds(), placement, center, size: placement.size,
+                    displayScale: { x: display.width / canvas.width, y: display.height / canvas.height },
+                    snapped: { x: false, y: false },
+                };
+            },
+            move(gesture, center) {
+                if (gesture.placement !== getPlacement()) {
+                    hideGuides();
+                    return;
+                }
+                const pinch = gesture.center.span > 0;
+                const size = pinch ? resize(gesture.size * center.span / gesture.center.span) : gesture.size;
+                const factor = pinch ? size / gesture.size : 1;
+                const width = gesture.width * factor;
+                const height = gesture.height * factor;
+                const offsets = {
+                    x: gesture.x + (gesture.width - width) / 2 + center.x - gesture.center.x,
+                    y: gesture.y + (gesture.height - height) / 2 + center.y - gesture.center.y,
+                };
+                const travel = { x: canvas.width - width, y: canvas.height - height };
+                for (const axis of ["x", "y"]) {
+                    const gap = Math.abs(offsets[axis] - travel[axis] / 2) * gesture.displayScale[axis];
+                    const threshold = gesture.snapped[axis] ? snapReleaseDistance : snapDistance;
+                    const snapped = !pinch && travel[axis] > 0 && gap <= threshold;
+                    gesture.snapped[axis] = snapped;
+                    canvasFrame.classList.toggle(`snap-${axis}`, snapped);
+                    gesture.placement[axis] = snapped || travel[axis] <= 0
+                        ? 50 : clamp(Math.round(offsets[axis] * 100 / travel[axis]), 0, 100);
+                }
+                if (pinch) gesture.placement.size = size;
+                renderPreview();
+            },
+            end: hideGuides,
+        });
     }
 
     function bindLayer(name, getArtwork, options) {
@@ -343,27 +406,10 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             renderPreview();
         }
 
-        const stopGesture = bindCanvasGesture(canvasFrame, canvas, {
-            enabled: () => !handle.hidden,
-            start(center) {
-                const artwork = getArtwork();
-                if (!artwork || (!center.span && center.target !== handle)) return null;
-                return { ...layerBounds(artwork), artwork, center, size: artwork.placement.size };
-            },
-            move(gesture, center) {
-                if (gesture.artwork !== getArtwork()) return;
-                const scale = gesture.center.span > 0 ? center.span / gesture.center.span : 1;
-                const size = clamp(Math.round(gesture.size * scale), Number(inputs.size.min), Number(inputs.size.max));
-                const width = gesture.width * size / gesture.size;
-                const height = gesture.height * size / gesture.size;
-                const x = gesture.x + (gesture.width - width) / 2 + center.x - gesture.center.x;
-                const y = gesture.y + (gesture.height - height) / 2 + center.y - gesture.center.y;
-                inputs.size.value = size;
-                inputs.x.value = Math.round(x * 100 / (canvas.width - width));
-                inputs.y.value = Math.round(y * 100 / (canvas.height - height));
-                updatePlacement(gesture.artwork);
-            },
-        });
+        const stopGesture = bindArtworkGesture(
+            handle, () => getArtwork()?.placement, () => layerBounds(getArtwork()),
+            size => clamp(Math.round(size), Number(inputs.size.min), Number(inputs.size.max)),
+        );
         for (const input of Object.values(inputs)) {
             input.addEventListener("input", () => updatePlacement(getArtwork()));
         }
@@ -377,11 +423,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             }
             const artwork = getArtwork();
             for (const [key, input] of Object.entries(inputs)) input.value = artwork.placement[key];
-            const { x, y, width, height } = layerBounds(artwork);
-            Object.assign(handle.style, {
-                left: `${x / canvas.width * 100}%`, top: `${y / canvas.height * 100}%`,
-                width: `${width / canvas.width * 100}%`, height: `${height / canvas.height * 100}%`,
-            });
+            positionDragHandle(handle, layerBounds(artwork));
         };
     }
 
@@ -428,10 +470,11 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         canvas.classList.toggle("is-transparent", transparent);
         preview.clearRect(0, 0, canvas.width, canvas.height);
         photoFrame.draw(Boolean(photo), activeTool === "photo");
+        recordDragBounds = null;
         if (record) {
             const drawing = drawCertificate(record, Boolean(photo));
             text = drawing.summary;
-            drawTemplate(drawing.bounds, recordPlacements[mode]);
+            recordDragBounds = drawTemplate(drawing.bounds, recordPlacements[mode]);
         }
         const canStyleText = showText || Boolean(photo && record);
         inkControls.show(canStyleText);
@@ -441,9 +484,14 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             paintInk(preview, region.image, layerBounds(region), effect, region.revision);
         }
         const editingText = activeTool === "text" && mode === "image" && Boolean(extracted.active?.image.width);
+        const editingRecord = activeTool === "text" && Boolean(recordDragBounds);
         const editingLogo = activeTool === "logo" && showLogo;
         canvasFrame.classList.toggle("can-pinch-layer", editingText || editingLogo);
         textLayer(editingText);
+        recordHandle.hidden = !editingRecord;
+        recordDragHint.hidden = !editingRecord;
+        if (editingRecord) positionDragHandle(recordHandle, recordDragBounds);
+        else stopRecordGesture();
         if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
         logoLayer(editingLogo);
         if (editingLogo) updateLogoAlignment(logoArtwork.placement);
