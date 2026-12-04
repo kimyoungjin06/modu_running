@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <meta name="description" content="러닝 기록을 직접 입력하거나 기존 기록증에서 글자를 추출해 사진 위에 얹을 수 있습니다.">
     <meta name="theme-color" content="#13151c">
     <title>크루 기록증 만들기 | MODU RUNNING</title>
@@ -38,147 +38,199 @@
     </header>
 
     <main class="certificate-main">
-        <div class="certificate-lookup">
+        <div class="certificate-titlebar">
             <h1>크루 기록증 만들기</h1>
-            <p class="certificate-intro">러닝 기록을 입력하거나 기존 기록증에서 글자를 따서 사진 위에 얹어보세요.</p>
-
-            <fieldset class="certificate-modes" id="certificate-modes" disabled>
-                <legend class="sr-only">기록 가져오기</legend>
-                <label><input class="sr-only" type="radio" name="certificate-mode" value="manual" checked><span>직접 입력</span></label>
-                <label><input class="sr-only" type="radio" name="certificate-mode" value="image"><span>기록증 글자 추출</span></label>
-                <label id="official-mode" hidden><input class="sr-only" type="radio" name="certificate-mode" value="official"><span>발급번호 조회</span></label>
-            </fieldset>
-
-            <div id="official-source" hidden>
-                <form id="certificate-form" class="certificate-form">
-                    <label for="certificate-id">발급번호</label>
-                    <p id="certificate-hint">크루 운영진이 안내한 발급번호를 입력해 주세요.</p>
-                    <input id="certificate-id" name="certificate-id" type="text" maxlength="48" placeholder="MRC-2026-0001" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="certificate-hint" required disabled>
-                    <button id="certificate-search" class="certificate-button" type="submit" disabled>기록 조회 <span aria-hidden="true">→</span></button>
-                </form>
-                <p id="certificate-status" class="certificate-status" role="status">발급 목록을 불러오는 중입니다.</p>
+            <div class="certificate-export-tools">
+                <label class="certificate-ratio">비율
+                    <select id="output-ratio" aria-label="저장 비율">
+                        <option value="1350">4:5</option>
+                        <option value="1920">9:16</option>
+                        <option value="1080">1:1</option>
+                    </select>
+                </label>
+                <button id="certificate-download" class="certificate-primary" type="button" disabled>PNG 저장</button>
             </div>
-
-            <section id="manual-source" class="certificate-form certificate-fields" aria-label="러닝 기록 직접 입력">
-                <div class="certificate-field-pair">
-                    <label>거리 (km)<input id="manual-distance" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="10" required></label>
-                    <label>완주 시간<input id="manual-time" type="text" maxlength="12" placeholder="45:18" aria-describedby="manual-time-hint" required></label>
-                </div>
-                <p id="manual-time-hint">시간은 분:초 또는 시:분:초로 입력해 주세요.</p>
-                <label>러닝 날짜<input id="manual-date" type="date" required></label>
-                <label>이름 (선택)<input id="manual-name" type="text" maxlength="48" autocomplete="name"></label>
-                <label>러닝 이름 (선택)<input id="manual-event" type="text" maxlength="80" placeholder="예시 · 성수 10K"></label>
-                <p id="manual-status" class="certificate-status" role="status">거리, 시간, 날짜를 입력하면 개인 기록 카드를 저장할 수 있어요.</p>
-            </section>
-
-            <section id="image-source" class="certificate-form certificate-fields" aria-label="기록증 이미지 가져오기" hidden>
-                <label>기존 기록증 이미지<input id="source-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
-                <button id="source-remove" class="certificate-secondary" type="button" hidden>기록증 이미지 제거</button>
-                <p id="source-status" class="certificate-status" role="status">PNG, JPG, WebP 파일을 선택해 주세요.</p>
-                <div id="extract-options" class="certificate-ranges" hidden>
-                    <label>글자 영역 <select id="extract-region"></select></label>
-                    <div class="certificate-actions">
-                        <button id="extract-add" class="certificate-tool-button" type="button">영역 추가</button>
-                        <button id="extract-remove" class="certificate-tool-button" type="button">선택 영역 삭제</button>
-                    </div>
-                    <p>원본에서 필요한 글자 영역을 드래그해 선택하세요.</p>
-                    <div class="certificate-crop-frame">
-                        <canvas id="extract-source" role="img" aria-label="글자 영역을 선택할 기록증 원본"></canvas>
-                        <div id="extract-selection" aria-hidden="true"></div>
-                    </div>
-                    <button id="extract-reset" class="certificate-secondary" type="button">전체 영역 선택</button>
-                    <details class="certificate-coordinates">
-                        <summary>글자 영역 좌표 조정</summary>
-                        <label>왼쪽 <input id="extract-left" type="range" min="0" max="99" value="0"></label>
-                        <label>위 <input id="extract-top" type="range" min="0" max="99" value="0"></label>
-                        <label>오른쪽 <input id="extract-right" type="range" min="1" max="100" value="100"></label>
-                        <label>아래 <input id="extract-bottom" type="range" min="1" max="100" value="100"></label>
-                    </details>
-                    <div class="certificate-field-pair">
-                        <label>원본 글자<select id="extract-tone"><option value="dark">어두운 글자</option><option value="light">밝은 글자</option><option value="transparent">투명 배경</option></select></label>
-                        <label>합성 글자색<select id="extract-color"><option value="white">흰색</option><option value="black">검정색</option></select></label>
-                    </div>
-                    <label>배경 제거 강도 <input id="extract-cutoff" type="range" min="3" max="92" value="50"></label>
-                    <p id="extract-status" class="certificate-status" role="status"></p>
-                </div>
-            </section>
-
-            <section id="composition-options" class="certificate-form certificate-fields" aria-labelledby="composition-title" hidden>
-                <h2 id="composition-title">사진과 로고</h2>
-                <label>배경 사진<input id="photo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
-                <button id="photo-remove" class="certificate-secondary" type="button" hidden>배경 사진 제거</button>
-                <p id="photo-status" class="certificate-status" role="status"></p>
-                <a class="certificate-secondary certificate-preview-jump" href="#certificate-preview">미리보기에서 편집</a>
-                <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
-                <div id="logo-options" class="certificate-ranges" hidden>
-                    <p>미리보기에서 로고를 드래그하거나 아래에서 조정하세요.</p>
-                    <label>가로 위치 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
-                    <label>세로 위치 <input id="logo-y" type="range" min="0" max="100" value="5"></label>
-                    <label>로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
-                </div>
-            </section>
-
-            <noscript><p>기록증을 조회하고 편집하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
         </div>
 
-        <section id="certificate-preview" class="certificate-preview" aria-labelledby="preview-title">
-            <div class="certificate-preview-heading">
-                <h2 id="preview-title">기록증 미리보기</h2>
-                <span id="preview-label">예시</span>
-            </div>
-            <div class="certificate-preview-tools">
-                <label for="output-ratio">저장 비율</label>
-                <select id="output-ratio">
-                    <option value="1350">4:5</option>
-                    <option value="1920">9:16</option>
-                    <option value="1080">1:1</option>
-                </select>
-                <button id="photo-edit" class="certificate-tool-button" type="button" aria-pressed="false" hidden>사진 구도</button>
-            </div>
-            <label id="preview-region-field" class="certificate-preview-tools" hidden>
-                배치할 영역 <select id="preview-region"></select>
-            </label>
-            <p id="photo-gesture-hint" hidden>사진을 끌어 옮기고 두 손가락으로 확대하세요.</p>
-            <div class="certificate-canvas-wrap">
-                <canvas id="certificate-image" width="1080" height="1350" role="img" aria-labelledby="certificate-description">기록증 미리보기</canvas>
-                <p id="certificate-preview-empty" aria-hidden="true" hidden>기록증에서 추출한 글자가 여기에 표시됩니다.</p>
-                <div id="text-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
-                <div id="logo-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
-                <div id="photo-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
-            </div>
-            <div id="photo-geometry" class="certificate-ranges" hidden>
-                <label>확대 <input id="photo-zoom" type="range" min="100" max="300" value="100"></label>
-                <label>사진 가로 위치 <input id="photo-x" type="range" min="0" max="100" value="50"></label>
-                <label>사진 세로 위치 <input id="photo-y" type="range" min="0" max="100" value="50"></label>
-                <button id="photo-reset" class="certificate-secondary" type="button">사진 구도 초기화</button>
-            </div>
-            <details id="text-options" class="certificate-preview-settings" hidden>
-                <summary>글자 위치와 크기</summary>
-                <div class="certificate-ranges">
-                    <label>글자 가로 위치 <input id="text-x" type="range" min="0" max="100" value="50"></label>
-                    <label>글자 세로 위치 <input id="text-y" type="range" min="0" max="100" value="92"></label>
-                    <label>글자 크기 <input id="text-size" type="range" min="10" max="96" value="78"></label>
+        <div class="certificate-workspace">
+            <section id="certificate-preview" class="certificate-preview" aria-labelledby="preview-title">
+                <h2 id="preview-title" class="sr-only">미리보기</h2>
+
+                <div id="certificate-stage" class="certificate-stage">
+                    <div id="certificate-original" class="certificate-artboard" hidden>
+                        <div id="certificate-crop-frame" class="certificate-frame certificate-crop-frame">
+                            <canvas id="extract-source" role="img" aria-label="글자 영역을 선택할 기록증 원본"></canvas>
+                            <div id="extract-selection" aria-hidden="true"></div>
+                        </div>
+                        <p class="certificate-stage-label">원본 · 글자 영역 선택</p>
+                    </div>
+                    <div class="certificate-artboard certificate-result">
+                        <div id="certificate-canvas-wrap" class="certificate-frame">
+                            <canvas id="certificate-image" width="1080" height="1350" role="img" aria-labelledby="certificate-description">기록증 미리보기</canvas>
+                            <p id="certificate-preview-empty" aria-hidden="true" hidden>기록증을 불러오면 글자를 추출할 수 있습니다.</p>
+                            <div id="text-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
+                            <div id="logo-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
+                            <div id="photo-drag" class="certificate-layer-drag" aria-hidden="true" hidden></div>
+                        </div>
+                        <p id="certificate-result-label" class="certificate-stage-label" hidden>합성 결과</p>
+                    </div>
                 </div>
-            </details>
-            <details id="ink-settings" class="certificate-preview-settings" hidden>
-                <summary>글자 가독성</summary>
-                <div class="certificate-ranges">
-                    <label>글자 효과
-                        <select id="ink-effect">
-                            <option value="auto">기본값</option>
-                            <option value="none">없음</option>
-                            <option value="shadow">그림자</option>
-                            <option value="outline">외곽선</option>
-                        </select>
-                    </label>
-                    <label id="ink-strength-field" hidden>강도 <input id="ink-strength" type="range" min="0" max="100" value="55"></label>
+
+                <p id="certificate-description" class="sr-only"></p>
+                <p id="download-status" class="certificate-status certificate-download-status" role="status"></p>
+            </section>
+
+            <section class="certificate-inspector" aria-label="기록증 편집 도구">
+                <div id="certificate-tools" class="certificate-tools" role="tablist" aria-label="편집 도구">
+                    <button id="tool-record" data-tool="record" type="button" role="tab" aria-selected="true" aria-controls="panel-record">기록</button>
+                    <button id="tool-photo" data-tool="photo" type="button" role="tab" aria-selected="false" aria-controls="panel-photo" tabindex="-1">사진</button>
+                    <button id="tool-text" data-tool="text" type="button" role="tab" aria-selected="false" aria-controls="panel-text" tabindex="-1">글자</button>
+                    <button id="tool-logo" data-tool="logo" type="button" role="tab" aria-selected="false" aria-controls="panel-logo" tabindex="-1">로고</button>
                 </div>
-            </details>
-            <p id="certificate-description" class="sr-only">예시 기록증</p>
-            <button id="certificate-download" class="certificate-button certificate-download" type="button" disabled>PNG 다운로드</button>
-            <a id="return-to-extraction" class="certificate-secondary certificate-preview-jump" href="#image-source" hidden>글자 영역 편집으로</a>
-            <p id="download-status" class="certificate-status" role="status"></p>
-        </section>
+
+                <div class="certificate-tool-body">
+                    <section id="panel-record" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-record">
+                        <fieldset class="certificate-modes" id="certificate-modes" disabled>
+                            <legend class="sr-only">기록 가져오기</legend>
+                            <label><input class="sr-only" type="radio" name="certificate-mode" value="manual" checked><span>직접 입력</span></label>
+                            <label><input class="sr-only" type="radio" name="certificate-mode" value="image"><span>기록증 글자 추출</span></label>
+                            <label id="official-mode" hidden><input class="sr-only" type="radio" name="certificate-mode" value="official"><span>발급번호 조회</span></label>
+                        </fieldset>
+
+                        <div id="official-source" hidden>
+                            <form id="certificate-form" class="certificate-fields">
+                                <label>발급번호
+                                    <input id="certificate-id" name="certificate-id" type="text" maxlength="48" placeholder="MRC-2026-0001" autocapitalize="characters" autocomplete="off" spellcheck="false" required disabled>
+                                </label>
+                                <button id="certificate-search" class="certificate-tool-button" type="submit" disabled>기록 조회</button>
+                            </form>
+                            <p id="certificate-status" class="certificate-status" role="status">발급 목록을 불러오는 중입니다.</p>
+                        </div>
+
+                        <section id="manual-source" class="certificate-fields" aria-label="러닝 기록 직접 입력">
+                            <div class="certificate-record-fields">
+                                <label>거리 (km)<input id="manual-distance" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="10" required></label>
+                                <label>완주 시간<input id="manual-time" type="text" maxlength="12" placeholder="45:18" aria-label="완주 시간, 분과 초 또는 시와 분과 초" required></label>
+                                <label>러닝 날짜<input id="manual-date" type="date" required></label>
+                            </div>
+                            <details class="certificate-details">
+                                <summary>이름과 러닝 이름</summary>
+                                <div class="certificate-field-pair">
+                                    <label>이름<input id="manual-name" type="text" maxlength="48" autocomplete="name"></label>
+                                    <label>러닝 이름<input id="manual-event" type="text" maxlength="80" placeholder="성수 10K"></label>
+                                </div>
+                            </details>
+                            <p id="manual-status" class="certificate-status" role="status"></p>
+                        </section>
+
+                        <section id="image-source" class="certificate-fields" aria-label="기록증 이미지 가져오기" hidden>
+                            <div id="extract-options" class="certificate-fields" hidden>
+                                <div class="certificate-inline">
+                                    <label class="certificate-inline-control">영역 <select id="extract-region"></select></label>
+                                    <button id="extract-add" class="certificate-tool-button" type="button">영역 추가</button>
+                                    <button id="extract-remove" class="certificate-tool-button" type="button" aria-label="선택 영역 삭제">삭제</button>
+                                </div>
+                                <p id="extract-status" class="certificate-status" role="status"></p>
+                                <details class="certificate-details">
+                                    <summary>추출 설정</summary>
+                                    <div class="certificate-fields">
+                                        <div class="certificate-field-pair">
+                                            <label>원본 글자<select id="extract-tone"><option value="dark">어두운 글자</option><option value="light">밝은 글자</option><option value="transparent">투명 배경</option></select></label>
+                                            <label>배경 제거 강도<input id="extract-cutoff" type="range" min="3" max="92" value="50"></label>
+                                        </div>
+                                        <button id="extract-reset" class="certificate-tool-button" type="button">전체 영역 선택</button>
+                                        <details class="certificate-details">
+                                            <summary>영역 좌표</summary>
+                                            <div class="certificate-field-pair">
+                                                <label>왼쪽 <input id="extract-left" type="range" min="0" max="99" value="0"></label>
+                                                <label>위 <input id="extract-top" type="range" min="0" max="99" value="0"></label>
+                                                <label>오른쪽 <input id="extract-right" type="range" min="1" max="100" value="100"></label>
+                                                <label>아래 <input id="extract-bottom" type="range" min="1" max="100" value="100"></label>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </details>
+                            </div>
+                            <div class="certificate-file-row">
+                                <label>기존 기록증<input id="source-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                                <button id="source-remove" class="certificate-tool-button" type="button" aria-label="기록증 이미지 제거" hidden>제거</button>
+                            </div>
+                            <p id="source-status" class="certificate-status" role="status"></p>
+                        </section>
+                    </section>
+
+                    <section id="panel-photo" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-photo" hidden>
+                        <p id="photo-unavailable" class="certificate-status" hidden>기록 탭에서 발급번호를 먼저 조회하세요.</p>
+                        <div id="composition-options" class="certificate-fields">
+                            <div class="certificate-file-row">
+                                <label>배경 사진<input id="photo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                                <button id="photo-remove" class="certificate-tool-button" type="button" aria-label="배경 사진 제거" hidden>제거</button>
+                            </div>
+                            <p id="photo-status" class="certificate-status" role="status"></p>
+                            <div id="photo-geometry" class="certificate-fields" hidden>
+                                <p class="certificate-status">미리보기에서 사진을 드래그하거나 두 손가락으로 확대하세요.</p>
+                                <div class="certificate-inline">
+                                    <label class="certificate-inline-control certificate-slider">확대 <input id="photo-zoom" type="range" min="100" max="300" value="100"></label>
+                                    <button id="photo-reset" class="certificate-tool-button" type="button">초기화</button>
+                                </div>
+                                <details class="certificate-details">
+                                    <summary>사진 위치</summary>
+                                    <div class="certificate-field-pair">
+                                        <label>가로 <input id="photo-x" type="range" min="0" max="100" value="50"></label>
+                                        <label>세로 <input id="photo-y" type="range" min="0" max="100" value="50"></label>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-text" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-text" hidden>
+                        <p id="text-unavailable" class="certificate-status">기록증에서 글자를 추출하거나 배경 사진을 추가하면 글자를 편집할 수 있습니다.</p>
+                        <label id="preview-region-field" class="certificate-inline-control" hidden>편집할 영역 <select id="preview-region"></select></label>
+                        <div id="text-options" class="certificate-fields" hidden>
+                            <div class="certificate-field-pair">
+                                <label>글자색<select id="extract-color"><option value="white">흰색</option><option value="black">검정색</option></select></label>
+                                <label>글자 크기 <input id="text-size" type="range" min="10" max="96" value="78"></label>
+                            </div>
+                            <details class="certificate-details">
+                                <summary>글자 위치</summary>
+                                <div class="certificate-field-pair">
+                                    <label>가로 <input id="text-x" type="range" min="0" max="100" value="50"></label>
+                                    <label>세로 <input id="text-y" type="range" min="0" max="100" value="92"></label>
+                                </div>
+                            </details>
+                        </div>
+                        <div id="ink-settings" class="certificate-field-pair" hidden>
+                            <label>글자 효과
+                                <select id="ink-effect">
+                                    <option value="auto">기본값</option>
+                                    <option value="none">없음</option>
+                                    <option value="shadow">그림자</option>
+                                    <option value="outline">외곽선</option>
+                                </select>
+                            </label>
+                            <label id="ink-strength-field" hidden>강도 <input id="ink-strength" type="range" min="0" max="100" value="55"></label>
+                        </div>
+                    </section>
+
+                    <section id="panel-logo" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-logo" hidden>
+                        <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
+                        <div id="logo-options" class="certificate-fields" hidden>
+                            <label class="certificate-inline-control certificate-slider">로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
+                            <details class="certificate-details">
+                                <summary>로고 위치</summary>
+                                <div class="certificate-field-pair">
+                                    <label>가로 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
+                                    <label>세로 <input id="logo-y" type="range" min="0" max="100" value="5"></label>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </div>
+
+        <noscript><p>기록증을 편집하려면 JavaScript를 켜 주세요.</p></noscript>
     </main>
 
     <script src="assets/navigation.js"></script>

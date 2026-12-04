@@ -4,9 +4,29 @@ function luminance(red, green, blue) {
     return red * 0.2126 + green * 0.7152 + blue * 0.0722;
 }
 
+function bindAreaAction(button, action) {
+    let origin = null;
+    button.addEventListener("touchstart", event => {
+        origin = event.touches.length === 1 ? event.changedTouches[0] : null;
+    }, { passive: true });
+    button.addEventListener("touchcancel", () => { origin = null; });
+    button.addEventListener("touchend", event => {
+        const start = origin;
+        const end = event.changedTouches[0];
+        origin = null;
+        if (button.disabled || !start || !end || event.touches.length || end.identifier !== start.identifier) return;
+        if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 8) return;
+        // Complete the tap directly after a crop gesture, which can suppress the browser's synthetic click.
+        event.preventDefault();
+        action();
+    }, { passive: false });
+    button.addEventListener("click", action);
+}
+
 export function createCertificateText(onChange) {
     const options = document.getElementById("extract-options");
     const source = document.getElementById("extract-source");
+    const frame = document.getElementById("certificate-crop-frame");
     const selection = document.getElementById("extract-selection");
     const reset = document.getElementById("extract-reset");
     const tone = document.getElementById("extract-tone");
@@ -188,14 +208,14 @@ export function createCertificateText(onChange) {
     [sourcePicker, previewPicker].forEach(picker => picker.addEventListener("change", () => {
         selectRegion(regions.find(region => region.id === Number(picker.value)));
     }));
-    addRegion.addEventListener("click", () => {
+    bindAreaAction(addRegion, () => {
         const region = newRegion(false);
         regions.push(region);
         updatePickers();
         selectRegion(region);
         sourcePicker.focus();
     });
-    removeRegion.addEventListener("click", () => {
+    bindAreaAction(removeRegion, () => {
         flush();
         const index = regions.indexOf(active);
         active.image.width = active.image.height = 0;
@@ -237,6 +257,7 @@ export function createCertificateText(onChange) {
         const scale = Math.min(1, maxSourceSide / Math.max(image.naturalWidth, image.naturalHeight));
         source.width = Math.max(1, Math.round(image.naturalWidth * scale));
         source.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        frame.style.setProperty("--image-ratio", source.width / source.height);
         sourceContext.drawImage(image, 0, 0, source.width, source.height);
         initialTone = detectTone();
         active = newRegion(true);

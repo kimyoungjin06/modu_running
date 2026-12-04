@@ -3,8 +3,6 @@ function clamp(value, min, max) {
 }
 
 export function createPhotoFrame(canvas, context, onChange) {
-    const toggle = document.getElementById("photo-edit");
-    const hint = document.getElementById("photo-gesture-hint");
     const handle = document.getElementById("photo-drag");
     const controls = document.getElementById("photo-geometry");
     const zoom = document.getElementById("photo-zoom");
@@ -13,7 +11,6 @@ export function createPhotoFrame(canvas, context, onChange) {
     const reset = document.getElementById("photo-reset");
     const activePointers = new Map();
     let image = null;
-    let editing = false;
     let gesture = null;
 
     function bounds(zoomLevel = zoom.valueAsNumber) {
@@ -56,11 +53,6 @@ export function createPhotoFrame(canvas, context, onChange) {
         gesture = null;
     }
 
-    toggle.addEventListener("click", () => {
-        editing = !editing;
-        stopGesture();
-        onChange();
-    });
     controls.addEventListener("input", onChange);
     reset.addEventListener("click", () => {
         resetFrame();
@@ -95,18 +87,13 @@ export function createPhotoFrame(canvas, context, onChange) {
     return {
         setImage(nextImage) {
             image = nextImage;
-            editing = false;
             resetFrame();
             stopGesture();
         },
-        draw(visible) {
-            const active = visible && editing;
-            toggle.hidden = !visible;
-            toggle.setAttribute("aria-pressed", String(active));
-            toggle.textContent = active ? "구도 조정 완료" : "사진 구도";
-            controls.hidden = !active;
-            hint.hidden = !active;
-            handle.hidden = !active;
+        draw(visible, editing) {
+            controls.hidden = !visible;
+            handle.hidden = !(visible && editing);
+            if (handle.hidden) stopGesture();
             if (!visible) return;
             const photo = bounds();
             x.disabled = photo.width - canvas.width < 0.01;

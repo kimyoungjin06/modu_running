@@ -21,15 +21,22 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
     const manualEvent = document.getElementById("manual-event");
     const manualStatus = document.getElementById("manual-status");
     const compositionOptions = document.getElementById("composition-options");
+    const photoUnavailable = document.getElementById("photo-unavailable");
+    const textUnavailable = document.getElementById("text-unavailable");
     const logoEnabled = document.getElementById("logo-enabled");
     const logoOptions = document.getElementById("logo-options");
     const textOptions = document.getElementById("text-options");
     const previewRegion = document.getElementById("preview-region-field");
-    const returnToExtraction = document.getElementById("return-to-extraction");
-    const previewLabel = document.getElementById("preview-label");
+    const toolBar = document.getElementById("certificate-tools");
+    const toolTabs = Array.from(toolBar.querySelectorAll("[data-tool]"));
+    const toolBody = document.querySelector(".certificate-tool-body");
+    const stage = document.getElementById("certificate-stage");
+    const original = document.getElementById("certificate-original");
+    const resultLabel = document.getElementById("certificate-result-label");
     const emptyPreview = document.getElementById("certificate-preview-empty");
     const description = document.getElementById("certificate-description");
     const canvas = document.getElementById("certificate-image");
+    const canvasFrame = document.getElementById("certificate-canvas-wrap");
     const outputRatio = document.getElementById("output-ratio");
     const downloadButton = document.getElementById("certificate-download");
     const downloadStatus = document.getElementById("download-status");
@@ -56,12 +63,68 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
     const uploadedPhoto = { image: null, loading: false };
     let logoReady = false;
     let saving = false;
+    let activeTool = "record";
     const extracted = createCertificateText(renderPreview);
     const logoArtwork = { image: logo, placement: { x: 94, y: 5, size: 16 } };
     const logoLayer = bindLayer("logo", () => logoArtwork, logoOptions);
     const textLayer = bindLayer("text", () => extracted.active, textOptions);
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
     const inkControls = createInkControls(renderPreview);
+
+    function selectTool(tab) {
+        activeTool = tab.dataset.tool;
+        for (const tool of toolTabs) {
+            const active = tool === tab;
+            tool.setAttribute("aria-selected", String(active));
+            tool.tabIndex = active ? 0 : -1;
+            document.getElementById(tool.getAttribute("aria-controls")).hidden = !active;
+        }
+        toolBody.scrollTop = 0;
+        renderPreview();
+    }
+
+    toolBar.addEventListener("click", event => {
+        const tab = event.target.closest("[data-tool]");
+        if (tab && tab.dataset.tool !== activeTool) selectTool(tab);
+    });
+    toolBar.addEventListener("keydown", event => {
+        const index = toolTabs.indexOf(event.target);
+        if (index < 0) return;
+        const positions = {
+            ArrowLeft: (index - 1 + toolTabs.length) % toolTabs.length,
+            ArrowRight: (index + 1) % toolTabs.length,
+            Home: 0,
+            End: toolTabs.length - 1,
+        };
+        const next = toolTabs[positions[event.key]];
+        if (!next) return;
+        event.preventDefault();
+        selectTool(next);
+        next.focus();
+    });
+
+    const visualViewport = window.visualViewport;
+    if (visualViewport) {
+        let restingHeight = visualViewport.height;
+        let restingWidth = window.innerWidth;
+
+        function adjustForKeyboard() {
+            const editingField = document.activeElement?.matches('.certificate-tool-body input:is([type="text"], [type="number"], [type="date"])');
+            const { height, scale } = visualViewport;
+            if (!editingField || restingWidth !== window.innerWidth) {
+                restingHeight = height;
+                restingWidth = window.innerWidth;
+            }
+            const keyboardOpen = editingField && restingWidth <= 740 && scale === 1 && restingHeight - height > 85;
+            document.body.classList.toggle("is-typing", keyboardOpen);
+            if (keyboardOpen) document.body.style.setProperty("--editor-height", `${height}px`);
+            else document.body.style.removeProperty("--editor-height");
+        }
+
+        visualViewport.addEventListener("resize", adjustForKeyboard);
+        document.addEventListener("focusin", adjustForKeyboard);
+        document.addEventListener("focusout", () => requestAnimationFrame(adjustForKeyboard));
+    }
 
     function isDate(value) {
         if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -241,7 +304,9 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
             updatePlacement(drag.artwork);
         });
         handle.addEventListener("lostpointercapture", () => { drag = null; });
-        options.addEventListener("input", () => updatePlacement(getArtwork()));
+        for (const input of Object.values(inputs)) {
+            input.addEventListener("input", () => updatePlacement(getArtwork()));
+        }
 
         return visible => {
             handle.hidden = !visible;
@@ -259,7 +324,10 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
 
     function renderPreview() {
         const height = Number(outputRatio.value);
-        if (canvas.height !== height) canvas.height = height;
+        if (canvas.height !== height) {
+            canvas.height = height;
+            canvasFrame.style.setProperty("--image-ratio", canvas.width / height);
+        }
         const mode = modes.querySelector(":checked").value;
         for (const [name, section] of Object.entries(sources)) section.hidden = name !== mode;
 
@@ -267,22 +335,23 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
         const photo = editable && uploadedPhoto.image;
         const showLogo = editable && logoEnabled.checked && logoReady;
         compositionOptions.hidden = !editable;
+        photoUnavailable.hidden = editable;
+        logoEnabled.disabled = !editable || !logoReady;
         const textRegions = mode === "image" ? extracted.regions.filter(region => region.image.width) : [];
         const showText = textRegions.length > 0;
         previewRegion.hidden = mode !== "image" || extracted.regions.length < 2;
-        returnToExtraction.hidden = mode !== "image";
+        const showOriginal = mode === "image" && activeTool === "record" && Boolean(extracted.active);
+        stage.classList.toggle("is-split", showOriginal);
+        original.hidden = !showOriginal;
+        resultLabel.hidden = !showOriginal;
         const transparent = mode === "image" && !photo;
         let showTemplate = false;
-        let label = "";
         let text = showText ? `기록증에서 추출한 글자 영역 ${textRegions.length}개` : "기록증 이미지를 선택해 주세요.";
         let filename = showText ? `MRC-기록증-${photo ? "합성" : "글자"}.png` : "";
         if (mode === "manual") {
             const record = readManualRecord();
             const ready = hasMetrics(record.distanceKm, record.durationSeconds) && record.date;
-            label = ready ? "개인 기록" : "입력 중";
-            const message = ready
-                ? "개인 기록 카드를 저장할 수 있어요."
-                : "거리, 유효한 시간, 날짜를 입력해 주세요.";
+            const message = ready ? "" : "거리, 완주 시간, 날짜를 입력하세요.";
             if (manualStatus.textContent !== message) manualStatus.textContent = message;
             text = drawCertificate(record, photo);
             showTemplate = true;
@@ -298,19 +367,19 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
 
         canvas.classList.toggle("is-transparent", transparent);
         preview.clearRect(0, 0, canvas.width, canvas.height);
-        photoFrame.draw(Boolean(photo));
+        photoFrame.draw(Boolean(photo), activeTool === "photo");
         if (showTemplate) drawTemplate(Boolean(photo));
-        inkControls.show(showText || Boolean(photo && showTemplate));
+        const canStyleText = showText || Boolean(photo && showTemplate);
+        inkControls.show(canStyleText);
+        textUnavailable.hidden = canStyleText;
         for (const region of textRegions) {
             const effect = inkControls.style(Boolean(photo), region.color === "black");
             paintInk(preview, region.image, layerBounds(region), effect, region.revision);
         }
-        textLayer(mode === "image" && Boolean(extracted.active?.image.width));
+        textLayer(activeTool === "text" && mode === "image" && Boolean(extracted.active?.image.width));
         if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
-        logoLayer(showLogo);
+        logoLayer(activeTool === "logo" && showLogo);
 
-        previewLabel.hidden = !label;
-        previewLabel.textContent = label;
         emptyPreview.hidden = Boolean(showTemplate || showText || photo);
         emptyPreview.textContent = mode === "official" ? text : "기록증에서 추출한 글자가 여기에 표시됩니다.";
         description.textContent = [text, photo && "배경 사진", showLogo && "MRC 로고"].filter(Boolean).join(", ");
@@ -473,7 +542,6 @@ import { createInkControls, paintInk } from "./certificate-ink.js";
 
     logo.addEventListener("load", () => {
         logoReady = true;
-        logoEnabled.disabled = false;
         renderPreview();
     });
     logo.src = "img/mrc_logo_1.svg";
