@@ -24,7 +24,7 @@ export function bindTapAction(control, action) {
     });
 }
 
-export function bindCanvasGesture(surface, canvas, { limit = 2, enabled, start, move }) {
+export function bindCanvasGesture(surface, canvas, { enabled, start, move }) {
     const pointers = new Map();
     let anchor = null;
 
@@ -51,7 +51,7 @@ export function bindCanvasGesture(surface, canvas, { limit = 2, enabled, start, 
     }
 
     surface.addEventListener("pointerdown", event => {
-        if (!enabled() || event.button !== 0 || pointers.size >= limit) return;
+        if (!enabled() || event.button !== 0 || pointers.size >= 2) return;
         if (pointers.size && event.pointerType !== "touch") return;
         pointers.set(event.pointerId, { ...point(event), target: event.target });
         surface.setPointerCapture(event.pointerId);

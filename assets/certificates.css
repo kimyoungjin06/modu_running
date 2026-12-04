@@ -240,14 +240,14 @@
 #extract-selection :is([data-crop-edge="n"], [data-crop-edge="s"]) { --grip-width: 20px; --grip-height: 6px; cursor: ns-resize; }
 #extract-selection :is([data-crop-edge="w"], [data-crop-edge="e"]) { --grip-width: 6px; --grip-height: 20px; cursor: ew-resize; }
 
-#certificate-canvas-wrap.can-pinch-text { touch-action: none; }
+#certificate-canvas-wrap.can-pinch-layer { touch-action: none; }
 
-#text-drag {
+:is(#text-drag, #logo-drag) {
     outline: 1px dashed var(--editor-accent);
     outline-offset: 2px;
 }
 
-#text-drag::before {
+:is(#text-drag, #logo-drag)::before {
     position: absolute;
     inset: -9px -6px;
     content: "";
@@ -315,6 +315,33 @@
     display: grid;
     gap: 10px;
     padding: 12px;
+}
+
+.certificate-region-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+    gap: 5px;
+}
+
+.certificate-region-picker {
+    display: flex;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+}
+
+.certificate-region-picker .certificate-tool-button {
+    flex: none;
+    padding-inline: 9px;
+}
+
+.certificate-region-picker .certificate-tool-button[aria-pressed="true"] {
+    border-color: #63502b;
+    background: #403621;
+    color: var(--editor-accent);
 }
 
 .certificate-fields,

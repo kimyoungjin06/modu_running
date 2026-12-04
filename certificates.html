@@ -129,8 +129,8 @@
 
                         <section id="image-source" class="certificate-fields" aria-label="기록증 이미지 가져오기" hidden>
                             <div id="extract-options" class="certificate-fields" hidden>
-                                <div class="certificate-inline">
-                                    <label class="certificate-inline-control">영역 <select id="extract-region"></select></label>
+                                <div class="certificate-region-controls">
+                                    <div id="extract-region" class="certificate-region-picker" role="group" aria-label="자를 영역"></div>
                                     <button id="extract-add" class="certificate-tool-button" type="button">영역 추가</button>
                                     <button id="extract-remove" class="certificate-tool-button" type="button" aria-label="선택 영역 삭제">삭제</button>
                                 </div>
@@ -190,7 +190,7 @@
 
                     <section id="panel-text" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-text" hidden>
                         <p id="text-unavailable" class="certificate-status">기록증에서 글자를 추출하거나 배경 사진을 추가하면 글자를 편집할 수 있습니다.</p>
-                        <label id="preview-region-field" class="certificate-inline-control" hidden>편집할 영역 <select id="preview-region"></select></label>
+                        <div id="preview-region" class="certificate-region-picker" role="group" aria-label="편집할 영역" hidden></div>
                         <div id="text-options" class="certificate-fields" hidden>
                             <p class="certificate-status">글자는 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
                             <div class="certificate-field-pair">
@@ -221,6 +221,7 @@
                     <section id="panel-logo" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-logo" hidden>
                         <label class="certificate-checkbox"><input id="logo-enabled" type="checkbox" disabled> MRC 로고 추가</label>
                         <div id="logo-options" class="certificate-fields" hidden>
+                            <p class="certificate-status">로고를 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
                             <label class="certificate-inline-control certificate-slider">로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
                             <details class="certificate-details">
                                 <summary>로고 위치</summary>

@@ -27,7 +27,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const logoEnabled = document.getElementById("logo-enabled");
     const logoOptions = document.getElementById("logo-options");
     const textOptions = document.getElementById("text-options");
-    const previewRegion = document.getElementById("preview-region-field");
+    const previewRegion = document.getElementById("preview-region");
     const toolBar = document.getElementById("certificate-tools");
     const toolTabs = Array.from(toolBar.querySelectorAll("[data-tool]"));
     const toolBody = document.querySelector(".certificate-tool-body");
@@ -82,6 +82,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         }
         toolBody.scrollTop = 0;
         renderPreview();
+        extracted.revealActiveRegion();
     }
 
     for (const tab of toolTabs) {
@@ -282,7 +283,6 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     function bindLayer(name, getArtwork, options) {
         const inputs = Object.fromEntries(["x", "y", "size"].map(key => [key, document.getElementById(`${name}-${key}`)]));
         const handle = document.getElementById(`${name}-drag`);
-        const canPinch = name === "text";
 
         function updatePlacement(artwork) {
             if (!artwork) return;
@@ -290,8 +290,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             renderPreview();
         }
 
-        const stopGesture = bindCanvasGesture(canPinch ? canvasFrame : handle, canvas, {
-            limit: canPinch ? 2 : 1,
+        const stopGesture = bindCanvasGesture(canvasFrame, canvas, {
             enabled: () => !handle.hidden,
             start(center) {
                 const artwork = getArtwork();
@@ -319,7 +318,6 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         return visible => {
             handle.hidden = !visible;
             options.hidden = !visible;
-            if (canPinch) canvasFrame.classList.toggle("can-pinch-text", visible);
             if (!visible) {
                 stopGesture();
                 return;
@@ -388,9 +386,12 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             const effect = inkControls.style(Boolean(photo), region.color === "black");
             paintInk(preview, region.image, layerBounds(region), effect, region.revision);
         }
-        textLayer(activeTool === "text" && mode === "image" && Boolean(extracted.active?.image.width));
+        const editingText = activeTool === "text" && mode === "image" && Boolean(extracted.active?.image.width);
+        const editingLogo = activeTool === "logo" && showLogo;
+        canvasFrame.classList.toggle("can-pinch-layer", editingText || editingLogo);
+        textLayer(editingText);
         if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
-        logoLayer(activeTool === "logo" && showLogo);
+        logoLayer(editingLogo);
 
         emptyPreview.hidden = Boolean(showTemplate || showText || photo);
         emptyPreview.textContent = mode === "official" ? text : "기록증에서 추출한 글자가 여기에 표시됩니다.";

@@ -19,6 +19,7 @@ export function createCertificateText(onChange) {
     const status = document.getElementById("extract-status");
     const sourcePicker = document.getElementById("extract-region");
     const previewPicker = document.getElementById("preview-region");
+    const pickers = [sourcePicker, previewPicker];
     const addRegion = document.getElementById("extract-add");
     const removeRegion = document.getElementById("extract-remove");
     const ranges = ["left", "top", "right", "bottom"].map(edge => document.getElementById(`extract-${edge}`));
@@ -41,13 +42,36 @@ export function createCertificateText(onChange) {
     }
 
     function updatePickers() {
-        for (const picker of [sourcePicker, previewPicker]) {
-            picker.replaceChildren(...regions.map(region => new Option(`영역 ${region.id}`, region.id)));
+        for (const picker of pickers) {
+            picker.replaceChildren(...regions.map(region => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "certificate-tool-button";
+                button.textContent = `영역 ${region.id}`;
+                button.dataset.region = region.id;
+                bindTapAction(button, () => selectRegion(region));
+                return button;
+            }));
+        }
+    }
+
+    function revealActiveRegion() {
+        for (const picker of pickers) {
+            const button = picker.querySelector('[aria-pressed="true"]');
+            if (!button || !picker.clientWidth) continue;
+            const strip = picker.getBoundingClientRect();
+            const item = button.getBoundingClientRect();
+            if (item.left < strip.left) picker.scrollLeft += item.left - strip.left;
+            else if (item.right > strip.right) picker.scrollLeft += item.right - strip.right;
         }
     }
 
     function updateControls(region) {
-        sourcePicker.value = previewPicker.value = region.id;
+        for (const picker of pickers) {
+            for (const button of picker.children) {
+                button.setAttribute("aria-pressed", String(Number(button.dataset.region) === region.id));
+            }
+        }
         region.area.forEach((value, index) => { ranges[index].value = value; });
         tone.value = region.tone;
         color.value = region.color;
@@ -63,11 +87,12 @@ export function createCertificateText(onChange) {
     }
 
     function selectRegion(region) {
-        if (!region) return;
+        if (region === active) return;
         flush();
         active = region;
         updateControls(region);
         onChange();
+        revealActiveRegion();
     }
 
     function readArea() {
@@ -201,15 +226,12 @@ export function createCertificateText(onChange) {
         });
     });
     [tone, color, cutoff].forEach(input => input.addEventListener("input", scheduleExtraction));
-    [sourcePicker, previewPicker].forEach(picker => picker.addEventListener("change", () => {
-        selectRegion(regions.find(region => region.id === Number(picker.value)));
-    }));
     bindTapAction(addRegion, () => {
         const region = newRegion(false);
         regions.push(region);
         updatePickers();
         selectRegion(region);
-        sourcePicker.focus();
+        sourcePicker.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
     bindTapAction(removeRegion, () => {
         flush();
@@ -219,7 +241,7 @@ export function createCertificateText(onChange) {
         if (!regions.length) regions.push(newRegion(false));
         updatePickers();
         selectRegion(regions[Math.min(index, regions.length - 1)]);
-        sourcePicker.focus();
+        sourcePicker.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
 
     function detectTone() {
@@ -271,5 +293,5 @@ export function createCertificateText(onChange) {
         extract();
     }
 
-    return { get regions() { return regions; }, get active() { return active; }, setImage, flush };
+    return { get regions() { return regions; }, get active() { return active; }, setImage, flush, revealActiveRegion };
 }
