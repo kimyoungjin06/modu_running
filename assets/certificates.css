@@ -438,6 +438,24 @@
     gap: 7px;
 }
 
+.certificate-source-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#source-file[hidden] { display: none; }
+
+#source-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--editor-muted);
+    font-size: 0.8rem;
+}
+
 .certificate-tool-panel .certificate-inline-control select {
     display: inline-block;
     width: auto;

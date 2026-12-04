@@ -6,6 +6,20 @@ function luminance(red, green, blue) {
     return red * 0.2126 + green * 0.7152 + blue * 0.0722;
 }
 
+function detectTone(context) {
+    const { width, height } = context.canvas;
+    const edgeBrightness = [];
+    for (const y of [0.04, 0.27, 0.5, 0.73, 0.96]) {
+        for (const x of [0.04, 0.96]) {
+            const [red, green, blue, alpha] = context.getImageData(Math.floor(width * x), Math.floor(height * y), 1, 1).data;
+            if (alpha >= 128) edgeBrightness.push(luminance(red, green, blue));
+        }
+    }
+    if (edgeBrightness.length < 5) return "transparent";
+    edgeBrightness.sort((left, right) => left - right);
+    return edgeBrightness[Math.floor(edgeBrightness.length / 2)] < 128 ? "light" : "dark";
+}
+
 export function createCertificateText(onChange) {
     const options = document.getElementById("extract-options");
     const source = document.getElementById("extract-source");
@@ -19,24 +33,26 @@ export function createCertificateText(onChange) {
     const status = document.getElementById("extract-status");
     const sourcePicker = document.getElementById("extract-region");
     const previewPicker = document.getElementById("preview-region");
+    const sourceChoose = document.getElementById("source-choose");
+    const sourceName = document.getElementById("source-name");
     const pickers = [sourcePicker, previewPicker];
     const addRegion = document.getElementById("extract-add");
     const removeRegion = document.getElementById("extract-remove");
     const ranges = ["left", "top", "right", "bottom"].map(edge => document.getElementById(`extract-${edge}`));
-    const sourceContext = source.getContext("2d", { willReadFrequently: true });
+    const sourceContext = source.getContext("2d");
     let regions = [];
     let active = null;
     let nextRegion = 1;
-    let initialTone = "dark";
+    let visibleSource = null;
     let drag = null;
     let nextFrame = 0;
 
-    function newRegion(selected) {
+    function newRegion(original, selected) {
         const image = document.createElement("canvas");
         image.width = image.height = 0;
         return {
-            id: nextRegion++, image, selected, revision: 0,
-            area: selected ? [0, 0, 100, 100] : [20, 20, 80, 80], tone: initialTone, color: "white", cutoff: 50,
+            id: nextRegion++, image, original, selected, revision: 0,
+            area: selected ? [0, 0, 100, 100] : [20, 20, 80, 80], tone: original.tone, color: "white", cutoff: 50,
             placement: { x: 50, y: regions.length ? 14 : 92, size: 78 },
         };
     }
@@ -79,7 +95,7 @@ export function createCertificateText(onChange) {
         cutoff.disabled = region.tone === "transparent";
         selection.hidden = false;
         previewArea(region.area);
-        addRegion.disabled = !region.image.width;
+        addRegion.disabled = !region.selected;
         removeRegion.disabled = regions.length === 1 && !region.selected;
         status.textContent = region.selected
             ? (region.image.width ? "" : "이 영역에서 글자가 보이지 않습니다. 글자 밝기나 제거 강도를 바꿔 주세요.")
@@ -90,6 +106,8 @@ export function createCertificateText(onChange) {
         if (region === active) return;
         flush();
         active = region;
+        drag = null;
+        showSource(region.original);
         updateControls(region);
         onChange();
         revealActiveRegion();
@@ -116,13 +134,20 @@ export function createCertificateText(onChange) {
         region.cutoff = cutoff.valueAsNumber;
         cutoff.disabled = region.tone === "transparent";
         if (!region.selected) return;
+        extractRegion(region);
+        updateControls(region);
+        onChange();
+    }
 
+    function extractRegion(region) {
+        const { context } = region.original;
+        const { width: sourceWidth, height: sourceHeight } = context.canvas;
         const [left, top, right, bottom] = region.area;
-        const x = Math.floor(source.width * left / 100);
-        const y = Math.floor(source.height * top / 100);
-        const width = Math.ceil(source.width * right / 100) - x;
-        const height = Math.ceil(source.height * bottom / 100) - y;
-        const pixels = sourceContext.getImageData(x, y, width, height);
+        const x = Math.floor(sourceWidth * left / 100);
+        const y = Math.floor(sourceHeight * top / 100);
+        const width = Math.ceil(sourceWidth * right / 100) - x;
+        const height = Math.ceil(sourceHeight * bottom / 100) - y;
+        const pixels = context.getImageData(x, y, width, height);
         const data = pixels.data;
         const preserveAlpha = region.tone === "transparent";
         const darkInk = region.tone === "dark";
@@ -156,8 +181,6 @@ export function createCertificateText(onChange) {
         region.image.height = maxY < 0 ? 0 : maxY - minY + 1;
         if (region.image.width) region.image.getContext("2d").putImageData(pixels, -minX, -minY);
         region.revision++;
-        updateControls(region);
-        onChange();
     }
 
     function scheduleExtraction() {
@@ -227,7 +250,7 @@ export function createCertificateText(onChange) {
     });
     [tone, color, cutoff].forEach(input => input.addEventListener("input", scheduleExtraction));
     bindTapAction(addRegion, () => {
-        const region = newRegion(false);
+        const region = newRegion(active.original, false);
         regions.push(region);
         updatePickers();
         selectRegion(region);
@@ -238,29 +261,30 @@ export function createCertificateText(onChange) {
         const index = regions.indexOf(active);
         active.image.width = active.image.height = 0;
         regions.splice(index, 1);
-        if (!regions.length) regions.push(newRegion(false));
+        if (!regions.length) regions.push(newRegion(active.original, false));
         updatePickers();
         selectRegion(regions[Math.min(index, regions.length - 1)]);
         sourcePicker.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     });
 
-    function detectTone() {
-        const edgeBrightness = [];
-        for (const y of [0.04, 0.27, 0.5, 0.73, 0.96]) {
-            for (const x of [0.04, 0.96]) {
-                const [red, green, blue, alpha] = sourceContext.getImageData(Math.floor(source.width * x), Math.floor(source.height * y), 1, 1).data;
-                if (alpha >= 128) edgeBrightness.push(luminance(red, green, blue));
-            }
+    function showSource(original) {
+        if (original === visibleSource) return;
+        visibleSource = original;
+        if (sourceChoose) sourceChoose.textContent = original ? "원본 바꾸기" : "기존 기록증 선택";
+        if (sourceName) {
+            sourceName.textContent = original?.name ?? "";
+            sourceName.hidden = !sourceName.textContent;
         }
-        if (edgeBrightness.length < 5) return "transparent";
-        edgeBrightness.sort((left, right) => left - right);
-        return edgeBrightness[Math.floor(edgeBrightness.length / 2)] < 128 ? "light" : "dark";
+        source.width = original?.context.canvas.width ?? 0;
+        source.height = original?.context.canvas.height ?? 0;
+        if (!original) return;
+        frame.style.setProperty("--image-ratio", source.width / source.height);
+        sourceContext.drawImage(original.context.canvas, 0, 0);
     }
 
-    function setImage(image) {
+    function clear() {
         if (nextFrame) cancelAnimationFrame(nextFrame);
         nextFrame = 0;
-        options.hidden = !image;
         for (const region of regions) region.image.width = region.image.height = 0;
         regions = [];
         active = null;
@@ -268,23 +292,42 @@ export function createCertificateText(onChange) {
         selection.hidden = true;
         nextRegion = 1;
         status.textContent = "";
+        options.hidden = settings.hidden = true;
+        settings.open = false;
+        showSource(null);
+        updatePickers();
+    }
+
+    function setImage(image, name, region = active) {
         if (!image) {
-            source.width = source.height = 0;
-            updatePickers();
+            clear();
             return;
         }
+        if (region && !regions.includes(region)) return false;
+        flush();
 
+        const canvas = document.createElement("canvas");
         const scale = Math.min(1, maxSourceSide / Math.max(image.naturalWidth, image.naturalHeight));
-        source.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        source.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        frame.style.setProperty("--image-ratio", source.width / source.height);
-        sourceContext.drawImage(image, 0, 0, source.width, source.height);
-        initialTone = detectTone();
-        active = newRegion(true);
-        regions.push(active);
-        updatePickers();
-        updateControls(active);
-        scheduleExtraction();
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const original = { context, name, tone: detectTone(context) };
+
+        if (region) {
+            Object.assign(region, { original, tone: original.tone, cutoff: 50, area: [0, 0, 100, 100], selected: true });
+        } else {
+            region = active = newRegion(original, true);
+            regions.push(region);
+            updatePickers();
+        }
+        extractRegion(region);
+        options.hidden = settings.hidden = false;
+        if (region === active) {
+            drag = null;
+            showSource(original);
+            updateControls(region);
+        }
     }
 
     function flush() {

@@ -1,4 +1,4 @@
-import { createCertificateText } from "./certificate-text.js";
+import { createCertificateText } from "./certificate-text.js?v=20261204-3";
 import { createPhotoFrame } from "./certificate-photo.js";
 import { createInkControls, paintInk } from "./certificate-ink.js";
 import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.js";
@@ -533,25 +533,29 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         renderPreview();
     }
 
-    function bindImagePicker(prefix, upload, prompt, onImageChange) {
+    function bindImagePicker(prefix, upload, prompt, setImage, getTarget) {
         const input = document.getElementById(`${prefix}-file`);
+        const choose = document.getElementById(`${prefix}-choose`);
         const remove = document.getElementById(`${prefix}-remove`);
         const message = document.getElementById(`${prefix}-status`);
         let revision = 0;
 
-        function setImage(image) {
-            if (onImageChange) onImageChange(image);
-            else upload.image = image;
-        }
+        choose?.addEventListener("click", () => {
+            input.value = "";
+            input.click();
+        });
 
         input.addEventListener("change", async () => {
             const file = input.files[0];
             if (!file) return;
 
             const currentRevision = ++revision;
+            const target = getTarget?.();
             upload.loading = true;
-            setImage(null);
-            remove.hidden = false;
+            if (!getTarget) {
+                setImage(null);
+                remove.hidden = false;
+            }
             message.textContent = "이미지를 여는 중입니다.";
             renderPreview();
 
@@ -565,7 +569,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
                 image.src = url;
                 await image.decode();
                 if (revision !== currentRevision) return;
-                setImage(image);
+                if (setImage(image, file.name, target) !== false) remove.hidden = false;
                 message.textContent = "";
             } catch {
                 if (revision === currentRevision) {
@@ -588,7 +592,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
             remove.hidden = true;
             message.textContent = prompt;
             renderPreview();
-            input.focus();
+            (choose ?? input).focus();
         });
     }
 
@@ -646,7 +650,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     sources.manual.addEventListener("input", renderPreview);
     logoEnabled.addEventListener("change", renderPreview);
     outputRatio.addEventListener("change", renderPreview);
-    bindImagePicker("source", uploadedCertificate, "PNG, JPG, WebP 파일을 선택해 주세요.", extracted.setImage);
+    bindImagePicker("source", uploadedCertificate, "", extracted.setImage, () => extracted.active);
     bindImagePicker("photo", uploadedPhoto, "", image => {
         uploadedPhoto.image = image;
         photoFrame.setImage(image);
