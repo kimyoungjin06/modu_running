@@ -344,21 +344,23 @@
     color: var(--editor-accent);
 }
 
-.certificate-logo-alignment {
+.certificate-alignment-axis {
     display: grid;
     grid-template-columns: auto repeat(3, minmax(0, 1fr));
     align-items: center;
     gap: 5px;
 }
 
-.certificate-logo-alignment span {
+.certificate-alignment-axis span {
     padding-right: 4px;
     color: var(--editor-muted);
     font-size: 0.81rem;
     font-weight: 700;
 }
 
-.certificate-logo-alignment .certificate-tool-button { padding-inline: 4px; }
+.certificate-alignment-axis .certificate-tool-button { padding-inline: 4px; }
+
+.certificate-center { justify-self: start; }
 
 .certificate-fields,
 .certificate-field-pair,

@@ -27,6 +27,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     const logoEnabled = document.getElementById("logo-enabled");
     const logoOptions = document.getElementById("logo-options");
     const textOptions = document.getElementById("text-options");
+    const textAlignment = document.getElementById("certificate-text-alignment");
     const previewRegion = document.getElementById("preview-region");
     const toolBar = document.getElementById("certificate-tools");
     const toolTabs = Array.from(toolBar.querySelectorAll("[data-tool]"));
@@ -67,22 +68,42 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
     let activeTool = "record";
     const extracted = createCertificateText(renderPreview);
     const logoArtwork = { image: logo, placement: { x: 94, y: 5, size: 16 } };
-    const logoPosition = document.getElementById("logo-position");
-    bindTapAction(logoPosition.querySelector("summary"), () => { logoPosition.open = !logoPosition.open; });
-    const logoAlignments = Array.from(logoOptions.querySelectorAll("[data-logo-x], [data-logo-y]"), button => {
-        const coordinates = Object.entries({ x: button.dataset.logoX, y: button.dataset.logoY })
-            .filter(([, value]) => value !== undefined)
-            .map(([axis, value]) => [axis, Number(value)]);
-        bindTapAction(button, () => {
-            for (const [axis, value] of coordinates) logoArtwork.placement[axis] = value;
-            renderPreview();
-        });
-        return { button, coordinates };
-    });
+    const recordPlacements = { manual: { x: null, y: null }, official: { x: null, y: null } };
+    const updateLogoAlignment = bindAlignment(logoOptions, () => logoArtwork.placement);
+    const updateTextAlignment = bindAlignment(textAlignment, getTextPlacement);
     const logoLayer = bindLayer("logo", () => logoArtwork, logoOptions);
     const textLayer = bindLayer("text", () => extracted.active, textOptions);
     const photoFrame = createPhotoFrame(canvas, preview, renderPreview);
     const inkControls = createInkControls(renderPreview);
+
+    function bindAlignment(container, getPlacement) {
+        const details = container.querySelector("[data-alignment-details]");
+        bindTapAction(details.querySelector("summary"), () => { details.open = !details.open; });
+        const alignments = Array.from(container.querySelectorAll("[data-align-x], [data-align-y]"), button => {
+            const coordinates = Object.entries({ x: button.dataset.alignX, y: button.dataset.alignY })
+                .filter(([, value]) => value !== undefined)
+                .map(([axis, value]) => [axis, Number(value)]);
+            bindTapAction(button, () => {
+                const placement = getPlacement();
+                if (!placement) return;
+                for (const [axis, value] of coordinates) placement[axis] = value;
+                renderPreview();
+            });
+            return { button, coordinates };
+        });
+        return placement => {
+            for (const { button, coordinates } of alignments) {
+                const pressed = coordinates.every(([axis, value]) => placement[axis] === value);
+                button.setAttribute("aria-pressed", String(pressed));
+            }
+        };
+    }
+
+    function getTextPlacement() {
+        const mode = modes.querySelector(":checked").value;
+        if (mode === "image") return extracted.active?.image.width ? extracted.active.placement : null;
+        return uploadedPhoto.image && (mode === "manual" || selectedRecord) ? recordPlacements[mode] : null;
+    }
 
     function selectTool(tab) {
         activeTool = tab.dataset.tool;
@@ -201,6 +222,40 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         context.fillText(value, x, y, maxWidth);
     }
 
+    function drawPhotoRecord(record, details, metrics) {
+        const center = template.width / 2;
+        const effect = inkControls.style(true, false);
+        const foreground = { color: "#fff", effect };
+        const stroke = effect?.kind === "outline" ? effect.size : 0;
+        const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+
+        function drawLine(value, x, y, { maxWidth = 860, ...style }) {
+            drawText(value, x, y, { ...style, maxWidth, ...foreground });
+            const line = context.measureText(value);
+            const widthScale = Math.min(1, maxWidth / line.width);
+            bounds.left = Math.min(bounds.left, x - line.actualBoundingBoxLeft * widthScale - stroke);
+            bounds.right = Math.max(bounds.right, x + line.actualBoundingBoxRight * widthScale + stroke);
+            bounds.top = Math.min(bounds.top, y - line.actualBoundingBoxAscent - stroke);
+            bounds.bottom = Math.max(bounds.bottom, y + line.actualBoundingBoxDescent + stroke);
+        }
+
+        context.save();
+        if (effect?.kind === "shadow") {
+            context.shadowColor = effect.color;
+            context.shadowBlur = effect.size;
+        }
+        drawLine(record.event || "러닝 기록", center, 984, { size: 69, weight: 900 });
+        const dateLine = [record.name, details.date, record.id].filter(Boolean).join(" · ");
+        drawLine(dateLine, center, 1062, { size: 33 });
+        metrics.forEach(([label, value], index) => {
+            const x = center + (index - 1) * 318;
+            drawLine(label, x, 1162, { size: 32, weight: 700, maxWidth: 285 });
+            drawLine(value, x, 1232, { size: 54, weight: 900, maxWidth: 285 });
+        });
+        context.restore();
+        return bounds;
+    }
+
     function drawCertificate(record, withPhoto) {
         const details = formatRecord(record);
         const center = template.width / 2;
@@ -210,25 +265,7 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         const summary = [footer, record.name, record.event, details.date, details.distance, `완주 기록 ${details.time}`, `평균 페이스 ${details.pace}`].filter(Boolean).join(", ");
         context.clearRect(0, 0, template.width, template.height);
 
-        if (withPhoto) {
-            context.save();
-            const effect = inkControls.style(true, false);
-            const foreground = { color: "#fff", effect };
-            if (effect?.kind === "shadow") {
-                context.shadowColor = effect.color;
-                context.shadowBlur = effect.size;
-            }
-            drawText(record.event || "러닝 기록", center, 984, { size: 69, weight: 900, ...foreground });
-            const dateLine = [record.name, details.date, record.id].filter(Boolean).join(" · ");
-            drawText(dateLine, center, 1062, { size: 33, ...foreground });
-            metrics.forEach(([label, value], index) => {
-                const x = center + (index - 1) * 318;
-                drawText(label, x, 1162, { size: 32, weight: 700, maxWidth: 285, ...foreground });
-                drawText(value, x, 1232, { size: 54, weight: 900, maxWidth: 285, ...foreground });
-            });
-            context.restore();
-            return summary;
-        }
+        if (withPhoto) return { summary, bounds: drawPhotoRecord(record, details, metrics) };
 
         context.fillStyle = "#fff8e6";
         context.fillRect(0, 0, template.width, template.height);
@@ -267,12 +304,16 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         context.fillRect(94, 1158, 892, 2);
         drawText(footer, center, 1225, { size: 31, weight: 700, color: mutedInk });
 
-        return summary;
+        return { summary };
     }
 
-    function drawTemplate(withPhoto) {
-        if (withPhoto) {
-            preview.drawImage(template, 0, canvas.height - template.height);
+    function drawTemplate(bounds, placement) {
+        if (bounds) {
+            const width = bounds.right - bounds.left;
+            const height = bounds.bottom - bounds.top;
+            const x = placement.x === null ? 0 : (canvas.width - width) * placement.x / 100 - bounds.left;
+            const y = placement.y === null ? canvas.height - template.height : (canvas.height - height) * placement.y / 100 - bounds.top;
+            preview.drawImage(template, x, y);
             return;
         }
         const scale = Math.min(canvas.width / template.width, canvas.height / template.height);
@@ -367,22 +408,19 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         original.hidden = !showOriginal;
         resultLabel.hidden = !showOriginal;
         const transparent = mode === "image" && !photo;
-        let showTemplate = false;
+        let record = null;
         let text = showText ? `기록증에서 추출한 글자 영역 ${textRegions.length}개` : "기록증 이미지를 선택해 주세요.";
         let filename = showText ? `MRC-기록증-${photo ? "합성" : "글자"}.png` : "";
         if (mode === "manual") {
-            const record = readManualRecord();
+            record = readManualRecord();
             const ready = hasMetrics(record.distanceKm, record.durationSeconds) && record.date;
             const message = ready ? "" : "거리, 완주 시간, 날짜를 입력하세요.";
             if (manualStatus.textContent !== message) manualStatus.textContent = message;
-            text = drawCertificate(record, photo);
-            showTemplate = true;
             filename = ready ? `MRC-${record.date}.png` : "";
         } else if (mode === "official") {
             text = "발급번호를 입력해 기록을 조회해 주세요.";
             if (selectedRecord) {
-                text = drawCertificate(selectedRecord, photo);
-                showTemplate = true;
+                record = selectedRecord;
                 filename = `${selectedRecord.id}${photo || showLogo ? "-편집" : ""}.png`;
             }
         }
@@ -390,8 +428,12 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         canvas.classList.toggle("is-transparent", transparent);
         preview.clearRect(0, 0, canvas.width, canvas.height);
         photoFrame.draw(Boolean(photo), activeTool === "photo");
-        if (showTemplate) drawTemplate(Boolean(photo));
-        const canStyleText = showText || Boolean(photo && showTemplate);
+        if (record) {
+            const drawing = drawCertificate(record, Boolean(photo));
+            text = drawing.summary;
+            drawTemplate(drawing.bounds, recordPlacements[mode]);
+        }
+        const canStyleText = showText || Boolean(photo && record);
         inkControls.show(canStyleText);
         textUnavailable.hidden = canStyleText;
         for (const region of textRegions) {
@@ -404,14 +446,12 @@ import { bindCanvasGesture, bindTapAction, clamp } from "./certificate-gestures.
         textLayer(editingText);
         if (showLogo) paintInk(preview, logo, layerBounds(logoArtwork));
         logoLayer(editingLogo);
-        if (editingLogo) {
-            for (const { button, coordinates } of logoAlignments) {
-                const pressed = coordinates.every(([axis, value]) => logoArtwork.placement[axis] === value);
-                button.setAttribute("aria-pressed", String(pressed));
-            }
-        }
+        if (editingLogo) updateLogoAlignment(logoArtwork.placement);
+        const textPlacement = activeTool === "text" ? getTextPlacement() : null;
+        textAlignment.hidden = !textPlacement;
+        if (textPlacement) updateTextAlignment(textPlacement);
 
-        emptyPreview.hidden = Boolean(showTemplate || showText || photo);
+        emptyPreview.hidden = Boolean(record || showText || photo);
         emptyPreview.textContent = mode === "official" ? text : "기록증에서 추출한 글자가 여기에 표시됩니다.";
         description.textContent = [text, photo && "배경 사진", showLogo && "MRC 로고"].filter(Boolean).join(", ");
         if ((editable && uploadedPhoto.loading) || (mode === "image" && uploadedCertificate.loading)) filename = "";

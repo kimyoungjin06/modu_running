@@ -191,6 +191,26 @@
                     <section id="panel-text" class="certificate-tool-panel" role="tabpanel" aria-labelledby="tool-text" hidden>
                         <p id="text-unavailable" class="certificate-status">기록증에서 글자를 추출하거나 배경 사진을 추가하면 글자를 편집할 수 있습니다.</p>
                         <div id="preview-region" class="certificate-region-picker" role="group" aria-label="편집할 영역" hidden></div>
+                        <div id="certificate-text-alignment" class="certificate-fields" hidden>
+                            <button class="certificate-tool-button certificate-center" type="button" data-align-x="50" data-align-y="50" aria-pressed="false">정중앙</button>
+                            <details class="certificate-details" data-alignment-details>
+                                <summary>기록증 정렬</summary>
+                                <div class="certificate-fields">
+                                    <div class="certificate-alignment-axis" role="group" aria-label="가로 정렬">
+                                        <span>가로</span>
+                                        <button class="certificate-tool-button" type="button" data-align-x="0" aria-pressed="false">왼쪽</button>
+                                        <button class="certificate-tool-button" type="button" data-align-x="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-align-x="100" aria-pressed="false">오른쪽</button>
+                                    </div>
+                                    <div class="certificate-alignment-axis" role="group" aria-label="세로 정렬">
+                                        <span>세로</span>
+                                        <button class="certificate-tool-button" type="button" data-align-y="0" aria-pressed="false">위</button>
+                                        <button class="certificate-tool-button" type="button" data-align-y="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-align-y="100" aria-pressed="false">아래</button>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
                         <div id="text-options" class="certificate-fields" hidden>
                             <p class="certificate-status">글자는 끌어서 옮기고 두 손가락으로 확대·축소하세요.</p>
                             <div class="certificate-field-pair">
@@ -223,22 +243,22 @@
                         <div id="logo-options" class="certificate-fields" hidden>
                             <div class="certificate-inline">
                                 <label class="certificate-inline-control certificate-slider">로고 크기 <input id="logo-size" type="range" min="7" max="40" value="16"></label>
-                                <button class="certificate-tool-button" type="button" data-logo-x="50" data-logo-y="50" aria-pressed="false">정중앙</button>
+                                <button class="certificate-tool-button" type="button" data-align-x="50" data-align-y="50" aria-pressed="false">정중앙</button>
                             </div>
-                            <details id="logo-position" class="certificate-details">
+                            <details class="certificate-details" data-alignment-details>
                                 <summary>로고 정렬 및 위치</summary>
                                 <div class="certificate-fields">
-                                    <div class="certificate-logo-alignment" role="group" aria-label="가로 정렬">
+                                    <div class="certificate-alignment-axis" role="group" aria-label="가로 정렬">
                                         <span>가로</span>
-                                        <button class="certificate-tool-button" type="button" data-logo-x="0" aria-pressed="false">왼쪽</button>
-                                        <button class="certificate-tool-button" type="button" data-logo-x="50" aria-pressed="false">가운데</button>
-                                        <button class="certificate-tool-button" type="button" data-logo-x="100" aria-pressed="false">오른쪽</button>
+                                        <button class="certificate-tool-button" type="button" data-align-x="0" aria-pressed="false">왼쪽</button>
+                                        <button class="certificate-tool-button" type="button" data-align-x="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-align-x="100" aria-pressed="false">오른쪽</button>
                                     </div>
-                                    <div class="certificate-logo-alignment" role="group" aria-label="세로 정렬">
+                                    <div class="certificate-alignment-axis" role="group" aria-label="세로 정렬">
                                         <span>세로</span>
-                                        <button class="certificate-tool-button" type="button" data-logo-y="0" aria-pressed="false">위</button>
-                                        <button class="certificate-tool-button" type="button" data-logo-y="50" aria-pressed="false">가운데</button>
-                                        <button class="certificate-tool-button" type="button" data-logo-y="100" aria-pressed="false">아래</button>
+                                        <button class="certificate-tool-button" type="button" data-align-y="0" aria-pressed="false">위</button>
+                                        <button class="certificate-tool-button" type="button" data-align-y="50" aria-pressed="false">가운데</button>
+                                        <button class="certificate-tool-button" type="button" data-align-y="100" aria-pressed="false">아래</button>
                                     </div>
                                     <div class="certificate-field-pair">
                                         <label>가로 위치 <input id="logo-x" type="range" min="0" max="100" value="94"></label>
