@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>중랑천 러닝 윷놀이</title>
+    <meta name="description" content="모두의러닝 중랑천 겨울 윷판에서 해바라기 대장말의 이동을 미리 체험해 보세요.">
+    <meta name="theme-color" content="#0f1520">
+    <link rel="icon" type="image/png" href="img/icon1.png">
+    <link rel="stylesheet" href="assets/yut.css">
+</head>
+<body>
+    <main class="page">
+        <header>
+            <div>
+                <a class="club" href="index.html" aria-label="모두의러닝 홈">MODU RUNNING</a>
+                <h1>중랑천 러닝 윷놀이</h1>
+            </div>
+            <button class="scenery-toggle" id="scenery-toggle" type="button" aria-pressed="false" hidden>배경 효과</button>
+        </header>
+        <div class="layout">
+            <div class="board" aria-label="중랑천 윷놀이판" role="group">
+                <img class="board-art" src="img/jungnang-yut-board.webp" width="1122" height="1402"
+                    alt="어린이대공원과 겸재교, 용마산을 배경으로 펼쳐진 29칸 윷판">
+                <canvas class="scenery-effects" width="1122" height="532" aria-hidden="true"></canvas>
+                <div class="route" aria-hidden="true"></div>
+                <div class="pieces" aria-hidden="true"></div>
+            </div>
+            <section class="panel" aria-label="윷판 미리보기">
+                <p class="turn">A조 해바라기 대장말 <span>걸 · 3칸</span></p>
+                <div class="options" role="group" aria-label="이동 경로">
+                    <button id="route-outer" type="button" aria-pressed="false">바깥길</button>
+                    <button id="route-diagonal" type="button" aria-pressed="true">지름길</button>
+                </div>
+                <p class="status" role="status"></p>
+                <button class="play" id="play" type="button">이동 미리보기</button>
+            </section>
+        </div>
+    </main>
+    <script src="assets/yut-board.js" defer></script>
+    <script src="assets/yut-scenery.js" defer></script>
+</body>
+</html>
