@@ -1,18 +1,16 @@
 (() => {
     const DAY = 86400000;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const KST_OFFSET = 9 * 60 * 60 * 1000;
+    const today = Math.floor((Date.now() + KST_OFFSET) / DAY);
 
-    const parseDate = value => {
-        const [year, month, day] = value.split("-").map(Number);
-        return new Date(year, month - 1, day);
-    };
-    const daysUntil = value => Math.ceil((parseDate(value) - today) / DAY);
-    const formatDate = value => new Intl.DateTimeFormat("ko-KR", {
+    const daysUntil = value => Date.parse(value) / DAY - today;
+    const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
         month: "long",
         day: "numeric",
-        weekday: "short"
-    }).format(parseDate(value));
+        weekday: "short",
+        timeZone: "UTC"
+    });
+    const formatDate = value => dateFormatter.format(Date.parse(value));
     const formatShortDate = value => value.replaceAll("-", ".");
     const courseLabel = course => course === "full" ? "FULL" : course === "half" ? "HALF" : course.toUpperCase();
     const courseBadges = race => race.courses
@@ -20,10 +18,12 @@
         .map(course => `<span>${courseLabel(course)}</span>`).join("");
     const registrationState = race => {
         const open = daysUntil(race.registrationOpen);
-        const close = daysUntil(race.registrationClose);
+        const validClose = race.registrationClose >= race.registrationOpen && race.registrationClose <= race.raceDate;
+        const close = validClose ? daysUntil(race.registrationClose) : NaN;
+        if (race.soldOut || close < 0) return { label: "접수 마감", className: "is-closed" };
         if (open > 0) return { label: `접수 D-${open}`, className: "is-before" };
-        if (close >= 0) return { label: close === 0 ? "오늘 마감" : `접수중 · D-${close}`, className: "is-open" };
-        return { label: "접수 마감", className: "is-closed" };
+        if (open <= 0 && close >= 0) return { label: close === 0 ? "오늘 마감" : `접수중 · D-${close}`, className: "is-open" };
+        return { label: "접수 일정 확인", className: "is-unknown" };
     };
     const safe = value => String(value || "").replace(/[&<>"']/g, character => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -49,7 +49,7 @@
 
     const loadData = async () => {
         const [raceResponse, featuredResponse] = await Promise.all([
-            fetch("data/races.json"),
+            fetch("data/races.json", { cache: "no-cache" }),
             fetch("data/featured-races.json")
         ]);
         if (!raceResponse.ok || !featuredResponse.ok) throw new Error("대회 데이터를 불러오지 못했습니다.");
@@ -63,7 +63,7 @@
         if (!registrationElement) return;
         const upcomingRaces = raceData.races.filter(race => daysUntil(race.raceDate) >= 0);
         const registration = upcomingRaces
-            .filter(race => daysUntil(race.registrationOpen) >= 0)
+            .filter(race => !race.soldOut && daysUntil(race.registrationOpen) >= 0)
             .sort((a, b) => a.registrationOpen.localeCompare(b.registrationOpen))
             .slice(0, 3);
         const withinFourWeeks = upcomingRaces

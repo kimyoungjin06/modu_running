@@ -1,153 +1,179 @@
-"""마라톤GO 공개 일정 페이지에서 MRC용 최소 일정 데이터를 생성한다."""
+"""마라톤GO 공개 일정 데이터에서 MRC 대회 일정을 생성한다."""
 
 from __future__ import annotations
 
 import json
 import re
-import urllib.request
-from datetime import date, datetime, timezone, timedelta
-from html.parser import HTMLParser
+import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
 
 
 SOURCE_URL = "https://marathongo.co.kr/raceSchedule/domestic"
-DETAIL_BASE = "https://marathongo.co.kr"
+DETAIL_BASE = "https://marathongo.co.kr/raceDetail/domestic/"
+# The source's public calendar data is published here for its app.
+DATA_BASE = "https://marathongo-image.s3.ap-northeast-2.amazonaws.com/data/"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "races.json"
 KST = timezone(timedelta(hours=9))
+SUPPORTED_COURSES = {"full", "half", "10km"}
+REQUIRED_FIELDS = {"raceName", "raceDetailUrl", "raceDate", "raceTypeList"}
 
 
-class RaceLinkParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.depth = 0
-        self.href = ""
-        self.texts: list[str] = []
-        self.items: list[tuple[str, list[str]]] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        href = dict(attrs).get("href") or ""
-        if tag == "a" and href.startswith("/raceDetail/domestic/") and self.depth == 0:
-            self.depth = 1
-            self.href = href
-            self.texts = []
-        elif self.depth:
-            self.depth += 1
-
-    def handle_endtag(self, tag: str) -> None:
-        if not self.depth:
-            return
-        self.depth -= 1
-        if self.depth == 0:
-            self.items.append((self.href, self.texts))
-
-    def handle_data(self, data: str) -> None:
-        if not self.depth:
-            return
-        text = " ".join(data.split())
-        if text and not text.startswith((".css-", "@media", "@keyframes")) and "{" not in text:
-            self.texts.append(text)
+def fetch_text(url: str) -> str:
+    request = Request(url, headers={
+        "User-Agent": "MRC-Race-Calendar/2.0 (+https://kimyoungjin06.github.io/modu_running/)",
+    })
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=20) as response:
+                return response.read().decode("utf-8-sig")
+        except (URLError, TimeoutError) as error:
+            if isinstance(error, HTTPError) and not (error.code == 429 or 500 <= error.code < 600):
+                raise
+            if attempt == 2:
+                raise
+            print(f"마라톤GO 요청 실패, 재시도합니다 ({attempt + 1}/2): {error}", flush=True)
+            time.sleep(2 ** (attempt + 1))
 
 
-def fetch_html() -> str:
-    request = urllib.request.Request(
-        SOURCE_URL,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; MRC-Race-Calendar/1.0; +https://kimyoungjin06.github.io/modu_running/)"
-        },
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8")
+def parse_feed(text: str) -> list[dict]:
+    # The source wraps a JSON array in a TypeScript export. Only parse the data.
+    data = re.sub(r"^\s*export\s+const\s+\w+\s*=\s*", "", text, count=1).strip()
+    data = re.sub(r"\s*(?:as\s+const\s*)?;?\s*$", "", data, count=1)
+    entries = json.loads(data)
+    if not isinstance(entries, list) or not entries or any(
+        not isinstance(entry, dict) or not REQUIRED_FIELDS.issubset(entry) for entry in entries
+    ):
+        raise ValueError("마라톤GO 일정 데이터의 목록 또는 필수 항목 형식이 바뀌었습니다.")
+    return entries
 
 
-def parse_date(year: str, label: str) -> str:
-    match = re.fullmatch(r"(\d{1,2})월\s*(\d{1,2})일", label)
-    if not match:
-        raise ValueError(f"대회 날짜 형식을 해석할 수 없습니다: {label}")
-    return date(int(year), int(match.group(1)), int(match.group(2))).isoformat()
+def fetch_feed() -> tuple[str, list[dict]]:
+    versions = json.loads(fetch_text(f"{DATA_BASE}version.json"))
+    version = versions.get("marathonInfoRaw") if isinstance(versions, dict) else None
+    if not isinstance(version, str) or not version:
+        raise ValueError("마라톤GO 일정 데이터의 버전을 확인할 수 없습니다.")
+    query = urlencode({"v": version})
+    return version, parse_feed(fetch_text(f"{DATA_BASE}marathonInfoRaw.ts?{query}"))
+
+
+def text_field(value: object) -> str:
+    return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def iso_date(value: object) -> str:
+    try:
+        return date.fromisoformat(text_field(value)).isoformat()
+    except ValueError:
+        return ""
 
 
 def normalize_course(course: str) -> str:
     compact = re.sub(r"\s+", "", course).lower()
-    if "풀" in compact or compact in {"full", "fullcourse"}:
+    if "풀" in compact or compact in {"full", "fullcourse", "42.195km"}:
         return "full"
-    if "하프" in compact or compact in {"half", "halfcourse"}:
+    if "하프" in compact or compact in {"half", "halfcourse", "21.0975km"}:
         return "half"
-    if re.fullmatch(r"10(?:k|km)", compact):
+    if re.fullmatch(r"10(?:km|k)(?:코스)?", compact):
         return "10km"
     return compact
 
 
-def parse_item(href: str, texts: list[str]) -> dict | None:
-    try:
-        status_index = next(i for i, text in enumerate(texts) if text in {"접수전", "접수중", "접수마감"})
-        before = texts[:status_index]
-        pipe_indexes = [i for i, text in enumerate(before) if text == "|"]
-        if len(pipe_indexes) < 3:
-            return None
-
-        first_pipe, second_pipe, third_pipe = pipe_indexes[-3:]
-        race_name = before[first_pipe - 2]
-        region = before[first_pipe - 1]
-        place = " ".join(before[first_pipe + 1:second_pipe])
-        race_start = " ".join(before[second_pipe + 1:third_pipe])
-        year = before[third_pipe + 1]
-        date_label_index = next(i for i, text in enumerate(before) if re.fullmatch(r"\d{1,2}월\s*\d{1,2}일", text))
-        courses = before[date_label_index + 2:first_pipe - 2]
-
-        range_index = next(
-            i for i in range(status_index + 1, len(texts))
-            if re.fullmatch(r"\d{4}\.\d{2}\.\d{2}\s*~\s*\d{4}\.\d{2}\.\d{2}", texts[i])
-        )
-        start_text, end_text = [part.strip() for part in texts[range_index].split("~")]
-        host = texts[range_index + 1] if range_index + 1 < len(texts) else ""
-        normalized_courses = list(dict.fromkeys(normalize_course(course) for course in courses))
-        if not any(course in {"full", "half", "10km"} for course in normalized_courses):
-            return None
-
-        return {
-            "id": href.rsplit("/", 1)[-1],
-            "name": race_name,
-            "raceDate": parse_date(year, before[date_label_index]),
-            "registrationOpen": start_text.replace(".", "-"),
-            "registrationClose": end_text.replace(".", "-"),
-            "registrationStatus": texts[status_index],
-            "courses": normalized_courses,
-            "region": region,
-            "place": place,
-            "start": race_start,
-            "host": host,
-            "sourceUrl": f"{DETAIL_BASE}{href}",
-        }
-    except (StopIteration, ValueError, IndexError):
+def parse_race(entry: dict, today: str) -> dict | None:
+    name = text_field(entry["raceName"])
+    if entry.get("isPaused") == 1 or entry.get("isCancelled") == 1 or re.fullmatch(r"대회\s*취소", name):
         return None
+
+    slug = text_field(entry["raceDetailUrl"])
+    race_date = iso_date(entry["raceDate"])
+    if not name or not slug or not race_date or race_date < today:
+        return None
+
+    courses = list(dict.fromkeys(
+        normalize_course(course)
+        for course in text_field(entry["raceTypeList"]).split(",")
+        if course.strip()
+    ))
+    if not SUPPORTED_COURSES.intersection(courses):
+        return None
+
+    opens = iso_date(entry.get("applicationStartDate"))
+    closes = iso_date(entry.get("applicationEndDate"))
+    if opens > race_date:
+        opens = ""
+    if closes > race_date or (opens and closes < opens):
+        closes = ""
+
+    sold_out = entry.get("isSoldOut") == 1
+    if sold_out or (closes and closes < today):
+        status = "접수마감"
+    elif opens > today:
+        status = "접수전"
+    elif opens and closes:
+        status = "접수중"
+    else:
+        status = "접수 일정 확인"
+
+    return {
+        "id": slug,
+        "name": name,
+        "raceDate": race_date,
+        "registrationOpen": opens,
+        "registrationClose": closes,
+        "registrationStatus": status,
+        "soldOut": sold_out,
+        "courses": courses,
+        "region": text_field(entry.get("region")),
+        "place": text_field(entry.get("place")),
+        "start": text_field(entry.get("raceStart")),
+        "host": text_field(entry.get("host")),
+        "sourceUrl": f"{DETAIL_BASE}{quote(slug, safe='')}",
+    }
+
+
+def write_snapshot(payload: dict) -> None:
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=OUTPUT.parent, delete=False) as file:
+        temporary = Path(file.name)
+    try:
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(OUTPUT)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main() -> None:
-    parser = RaceLinkParser()
-    parser.feed(fetch_html())
-    races_by_id: dict[str, dict] = {}
-    for href, texts in parser.items:
-        race = parse_item(href, texts)
+    version, entries = fetch_feed()
+    now = datetime.now(KST)
+    today = now.date().isoformat()
+    races_by_id = {}
+    for entry in entries:
+        race = parse_race(entry, today)
         if race:
             races_by_id[race["id"]] = race
 
-    races = sorted(races_by_id.values(), key=lambda item: (item["raceDate"], item["name"]))
+    races = sorted(races_by_id.values(), key=lambda race: (race["raceDate"], race["name"]))
     if len(races) < 20:
-        raise RuntimeError(f"추출된 대회가 너무 적어 갱신을 중단합니다: {len(races)}개")
+        raise RuntimeError(
+            f"마라톤GO 원본 {len(entries)}건에서 예정 대회 {len(races)}건을 찾았습니다. "
+            "수집 결과가 너무 적어 기존 일정을 유지합니다."
+        )
 
     payload = {
         "source": {
             "name": "마라톤GO",
             "url": SOURCE_URL,
-            "retrievedAt": datetime.now(KST).isoformat(timespec="seconds"),
+            "retrievedAt": now.isoformat(timespec="seconds"),
             "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요.",
         },
         "races": races,
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(races)}개 대회를 {OUTPUT.relative_to(ROOT)}에 저장했습니다.")
+    write_snapshot(payload)
+    print(f"마라톤GO {version} 원본 {len(entries)}건에서 예정 대회 {len(races)}건을 저장했습니다.")
 
 
 if __name__ == "__main__":
