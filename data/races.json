@@ -2,7 +2,7 @@
   "source": {
     "name": "마라톤GO",
     "url": "https://marathongo.co.kr/raceSchedule/domestic",
-    "retrievedAt": "2026-12-24T10:31:34+09:00",
+    "retrievedAt": "2026-12-25T10:24:40+09:00",
     "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요."
   },
   "races": [
@@ -81,6 +81,24 @@
       "start": "09:30 집결",
       "host": "여수신문",
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/21st-yeosu-marathon-2027"
+    },
+    {
+      "id": "2027-jeonmahyeop-newyear-free-10k-run",
+      "name": "2027 전마협 새해맞이 무료초청10k 런",
+      "raceDate": "2027-01-16",
+      "registrationOpen": "2026-12-23",
+      "registrationClose": "2027-01-10",
+      "registrationStatus": "접수중",
+      "soldOut": false,
+      "courses": [
+        "10km",
+        "5km"
+      ],
+      "region": "충남",
+      "place": "금산세계인삼엑스포광장",
+      "start": "10:00 집결",
+      "host": "전국마라톤협회",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-jeonmahyeop-newyear-free-10k-run"
     },
     {
       "id": "2027-polar-bear-marathon",
@@ -505,6 +523,25 @@
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-mtbsamiljeol-marathon"
     },
     {
+      "id": "31-anniversary-108th-marathon-2027",
+      "name": "3·1절 108주년 기념 마라톤",
+      "raceDate": "2027-03-01",
+      "registrationOpen": "2026-12-23",
+      "registrationClose": "2027-02-05",
+      "registrationStatus": "접수중",
+      "soldOut": false,
+      "courses": [
+        "half",
+        "10km",
+        "5km"
+      ],
+      "region": "경기",
+      "place": "국립인천대학교 송도캠퍼스 동문",
+      "start": "8시 출발 집결",
+      "host": "기호일보, 로드스포츠",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/31-anniversary-108th-marathon-2027"
+    },
+    {
       "id": "seodaemun-independence-democracy-marathon-2027",
       "name": "서대문독립민주마라톤",
       "raceDate": "2027-03-01",
@@ -541,6 +578,25 @@
       "start": "09:00 집결",
       "host": "(사)국민성공시대",
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-anyangcheon-spring-marathon"
+    },
+    {
+      "id": "gimhae-buchu-marathon-2027-03-06",
+      "name": "김해 부추 마라톤",
+      "raceDate": "2027-03-06",
+      "registrationOpen": "2026-12-22",
+      "registrationClose": "2027-02-24",
+      "registrationStatus": "접수중",
+      "soldOut": false,
+      "courses": [
+        "half",
+        "10km",
+        "5km"
+      ],
+      "region": "경남",
+      "place": "김해대동생태체육공원 축구장",
+      "start": "09:00 집결",
+      "host": "김해대동면체육회, 전국러닝협회",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/gimhae-buchu-marathon-2027-03-06"
     },
     {
       "id": "2027-muju-firefly-half-marathon",
@@ -902,6 +958,24 @@
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/3rd-yeonggwang-gwangpung-marathon-2027"
     },
     {
+      "id": "2027-2nd-yeongam-cherryblossom-marathon",
+      "name": "2027 제2회 영암벚꽃전국마라톤대회",
+      "raceDate": "2027-04-03",
+      "registrationOpen": "2026-12-28",
+      "registrationClose": "2027-02-28",
+      "registrationStatus": "접수전",
+      "soldOut": false,
+      "courses": [
+        "10km",
+        "5km"
+      ],
+      "region": "전남",
+      "place": "왕인박사유적지 일원",
+      "start": "09시 집결",
+      "host": "영암군,영암군체육회",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-2nd-yeongam-cherryblossom-marathon"
+    },
+    {
       "id": "burningrun-2027-04-03-yeouido",
       "name": "버닝런 2027",
       "raceDate": "2027-04-03",
@@ -919,6 +993,25 @@
       "start": "08:30 집결",
       "host": "(주)비즈한국, 런앤런",
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/burningrun-2027-04-03-yeouido"
+    },
+    {
+      "id": "2027-seoul-spring-flower-race",
+      "name": "2027 서울봄꽃레이스",
+      "raceDate": "2027-04-04",
+      "registrationOpen": "2026-12-25",
+      "registrationClose": "2027-03-15",
+      "registrationStatus": "접수중",
+      "soldOut": false,
+      "courses": [
+        "half",
+        "10km",
+        "5km"
+      ],
+      "region": "서울",
+      "place": "신정교하부육상트랙구장",
+      "start": "09:00 집결",
+      "host": "(사)대한생활체육마라톤협회",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-seoul-spring-flower-race"
     },
     {
       "id": "2027-yeongju-sobaeksan-marathon",
@@ -939,6 +1032,42 @@
       "start": "9시 집결",
       "host": "영주시, 매일신문사",
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-yeongju-sobaeksan-marathon"
+    },
+    {
+      "id": "national-changwon-univ-mbc-gn-3rd-cherry-blossom-marathon-2027",
+      "name": "국립창원대&MBC경남 제3회 벚꽃마라톤",
+      "raceDate": "2027-04-04",
+      "registrationOpen": "2027-01-11",
+      "registrationClose": "2027-02-12",
+      "registrationStatus": "접수전",
+      "soldOut": false,
+      "courses": [
+        "10km",
+        "5km"
+      ],
+      "region": "경남",
+      "place": "국립창원대학교 일원",
+      "start": "08:30 집결",
+      "host": "국립창원대학교, MBC경남",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/national-changwon-univ-mbc-gn-3rd-cherry-blossom-marathon-2027"
+    },
+    {
+      "id": "2027-seongnam-run-festival",
+      "name": "2027 성남 런 페스티벌(예정)",
+      "raceDate": "2027-04-10",
+      "registrationOpen": "2027-01-20",
+      "registrationClose": "2027-02-22",
+      "registrationStatus": "접수전",
+      "soldOut": false,
+      "courses": [
+        "10km",
+        "5km"
+      ],
+      "region": "경기",
+      "place": "탄천종합운동장",
+      "start": "08:00 집결",
+      "host": "성남런페스티벌조직위",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-seongnam-run-festival"
     },
     {
       "id": "2027-worldrun-marathon-festa",
@@ -1152,6 +1281,26 @@
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-gangneung-okgyeheonhwaro-11k-run"
     },
     {
+      "id": "2027-seocheon-marathon",
+      "name": "2027 서천마라톤",
+      "raceDate": "2027-04-24",
+      "registrationOpen": "2026-12-22",
+      "registrationClose": "2027-02-28",
+      "registrationStatus": "접수중",
+      "soldOut": false,
+      "courses": [
+        "half",
+        "10km",
+        "5km",
+        "3km가족런"
+      ],
+      "region": "충남",
+      "place": "서천종합운동장",
+      "start": "08:30분 출발 집결",
+      "host": "서천군체육회. 서천육상연맹",
+      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-seocheon-marathon"
+    },
+    {
       "id": "2027-pohang-unification-marathon",
       "name": "2027 통일기원포항마라톤",
       "raceDate": "2027-04-25",
@@ -1242,7 +1391,7 @@
       ],
       "region": "울산",
       "place": "울산 문수 국제양궁장",
-      "start": "08:00 집결",
+      "start": "08:00 출발",
       "host": "울산문화방송(주)",
       "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/ulsan-run-festa-2027"
     },
