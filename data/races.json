@@ -2,7 +2,7 @@
   "source": {
     "name": "마라톤GO",
     "url": "https://marathongo.co.kr/raceSchedule/domestic",
-    "retrievedAt": "2026-12-27T09:53:28+09:00",
+    "retrievedAt": "2026-12-28T10:16:40+09:00",
     "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요."
   },
   "races": [
@@ -963,7 +963,7 @@
       "raceDate": "2027-04-03",
       "registrationOpen": "2026-12-28",
       "registrationClose": "2027-02-28",
-      "registrationStatus": "접수전",
+      "registrationStatus": "접수중",
       "soldOut": false,
       "courses": [
         "10km",
