@@ -15,8 +15,8 @@
                 <h2>근거와 참고 자료</h2>
                 ${training.evidenceNote ? `<p class="evidence-note">${training.evidenceNote}</p>` : ""}
                 <ol class="reference-list">
-                    ${training.references.map(reference => `
-                        <li>
+                    ${training.references.map((reference, index) => `
+                        <li id="reference-${index + 1}">
                             <p class="reference-citation">
                                 ${reference.authors}.
                                 <a href="${reference.url}" target="_blank" rel="noopener noreferrer">${reference.title}</a>.
@@ -32,7 +32,7 @@
     };
 
     const renderArticleSection = section => `
-        <section class="article-section">
+        <section class="article-section"${section.id ? ` id="${section.id}"` : ""}>
             <h2>${section.title}</h2>
             ${section.formula ? `<p class="article-formula">${section.formula}</p>` : ""}
             ${(section.paragraphs || []).map(paragraph => `<p>${paragraph}</p>`).join("")}
@@ -53,6 +53,16 @@
                 </div>
             ` : ""}
             ${section.steps ? `<ol class="article-steps">${renderList(section.steps)}</ol>` : ""}
+            ${(section.checklist || []).map(group => `
+                <div class="article-checklist">
+                    <h3>${group.heading}</h3>
+                    <ul>
+                        ${group.items.map(item => `
+                            <li><label><input type="checkbox"><span>${item}</span></label></li>
+                        `).join("")}
+                    </ul>
+                </div>
+            `).join("")}
             ${section.callout ? `<aside class="article-callout">${section.callout}</aside>` : ""}
         </section>
     `;
@@ -85,6 +95,7 @@
             <div class="article-layout">
                 <article class="article-body">
                     ${(training.articleSections || []).map(renderArticleSection).join("")}
+                    ${renderReferences(training)}
                 </article>
                 <aside class="article-aside">
                     <div class="article-aside-inner">

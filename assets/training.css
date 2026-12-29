@@ -513,6 +513,13 @@ body.training-page {
     align-self: center;
 }
 
+.article-head .detail-title {
+    font-size: clamp(2.35rem, 4.6vw, 4.5rem);
+    line-height: 1.08;
+    text-wrap: balance;
+    word-break: keep-all;
+}
+
 .article-source {
     margin: 22px 0 8px;
     color: rgba(31, 23, 2, 0.7);
@@ -560,6 +567,21 @@ body.training-page {
 
 .article-body {
     min-width: 0;
+}
+
+.article-body .references-section {
+    margin-top: 56px;
+}
+
+.article-section[id],
+.reference-list li[id] {
+    scroll-margin-top: 100px;
+}
+
+.article-section > p a {
+    color: var(--blue);
+    font-weight: 800;
+    text-underline-offset: 3px;
 }
 
 .article-section + .article-section {
@@ -666,6 +688,40 @@ body.training-page {
     background: var(--yellow);
     border-radius: 50%;
     font-weight: 900;
+}
+
+.article-checklist {
+    margin-top: 24px;
+}
+
+.article-checklist h3 {
+    margin: 0 0 4px;
+    color: var(--ink);
+}
+
+.article-checklist ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.article-checklist label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid #ded6c2;
+    color: #4f493b;
+    line-height: 1.65;
+    cursor: pointer;
+}
+
+.article-checklist input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 3px 0 0;
+    accent-color: var(--blue);
 }
 
 .article-formula {
