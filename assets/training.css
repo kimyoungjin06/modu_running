@@ -724,6 +724,459 @@ body.training-page {
     accent-color: var(--blue);
 }
 
+.article-course-map {
+    --course-panel: #171b22;
+    --course-text: #f8f5ed;
+    --course-muted: #b9bdc7;
+    --course-gold: #ffd253;
+    --course-edge: #353d4a;
+    margin: 24px 0;
+    overflow: hidden;
+    border: 1px solid var(--course-edge);
+    border-radius: 22px;
+    background: var(--course-panel);
+    color: var(--course-text);
+    box-shadow: 0 16px 30px #21180622;
+}
+
+.course-map-stage {
+    position: relative;
+    isolation: isolate;
+}
+
+.course-map-view {
+    z-index: 0;
+    height: clamp(256px, 49vw, 350px);
+    scroll-margin-top: 96px;
+    background: #e8e6dc;
+}
+
+.course-map-view .leaflet-tile-pane {
+    filter: saturate(0.3) contrast(0.9) brightness(1.08);
+}
+
+.course-map-distance,
+.course-map-tools button {
+    border: 1px solid #ffffff36;
+    border-radius: 11px;
+    background: #171b22ef;
+    color: var(--course-text);
+}
+
+.course-map-distance {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    padding: 7px 11px;
+    pointer-events: none;
+    font-size: 0.69rem;
+    font-weight: 700;
+}
+
+.course-map-distance strong {
+    display: block;
+    color: var(--course-gold);
+    font-size: 1.17rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.course-map-distance strong span {
+    color: var(--course-muted);
+    font-size: 0.72rem;
+}
+
+.course-map-tools {
+    position: absolute;
+    z-index: 1;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    gap: 6px;
+}
+
+.course-map-tools button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.course-map-tools button[aria-pressed="true"] {
+    border-color: var(--course-gold);
+    color: var(--course-gold);
+}
+
+.course-map-pin {
+    display: grid;
+    place-items: center;
+    border: 2px solid #fffdf6;
+    border-radius: 50%;
+    background: #1c2633;
+    color: #fff;
+    box-shadow: 0 1px 5px #181d26a0;
+    font-family: "Noto Sans KR", sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.course-map-pin--hill {
+    border-color: #18202b;
+    background: var(--course-gold);
+    color: #171b22;
+}
+
+.course-map-pin:is(.course-map-pin--water, .course-map-pin--restroom) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.course-map-pin:is(.course-map-pin--water, .course-map-pin--restroom) > span {
+    display: grid;
+    width: 23px;
+    height: 23px;
+    place-items: center;
+    border: 2px solid #fffdf6;
+    border-radius: 50%;
+    background: #17658b;
+    box-shadow: 0 1px 5px #181d2680;
+}
+
+.course-map-pin.course-map-pin--restroom > span {
+    border-radius: 6px;
+    background: #5c407a;
+}
+
+.course-map-overview .course-map-pin:is(.course-map-pin--water, .course-map-pin--restroom) > span {
+    width: 13px;
+    height: 13px;
+    border-width: 1px;
+    color: transparent;
+}
+
+.course-map-pin--banana > span {
+    position: relative;
+}
+
+.course-banana-marker {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    display: grid;
+    width: 21px;
+    height: 21px;
+    place-items: center;
+    transform: translateX(-50%);
+    border: 1px solid #9c7422;
+    border-radius: 7px;
+    background: #fff5d3;
+    color: #271f0a;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.course-map-view .leaflet-popup-content {
+    margin: 12px 18px;
+    color: #1c2633;
+    font-family: "Noto Sans KR", sans-serif;
+}
+
+.course-map-view .leaflet-popup-content p {
+    margin: 5px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.course-map-status {
+    margin: 0;
+    padding: 12px 16px 0;
+    color: var(--course-muted);
+    font-size: 0.92rem;
+}
+
+.course-map-layers,
+.course-map-landmarks,
+.course-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.course-map-layers {
+    padding: 10px clamp(12px, 3vw, 20px);
+    border-bottom: 1px solid var(--course-edge);
+    background: #202630;
+}
+
+.course-map-layers[hidden],
+.course-map-layers button[hidden],
+.course-banana-key[hidden] {
+    display: none;
+}
+
+.course-route-key,
+.course-banana-key,
+.course-map-layers button,
+.course-map-landmarks button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--course-text);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.course-banana-key {
+    color: #ffe196;
+    white-space: nowrap;
+}
+
+.course-route-key {
+    padding-right: 4px;
+}
+
+.course-route-key::before {
+    width: 14px;
+    height: 3px;
+    border-radius: 4px;
+    background: var(--course-gold);
+    content: "";
+}
+
+.course-map-layers button,
+.course-map-landmarks button {
+    min-height: 40px;
+    padding: 6px 9px;
+    border: 1px solid var(--course-edge);
+    border-radius: 8px;
+    background: #282e39;
+    cursor: pointer;
+}
+
+.course-map-layers button::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #71c9ec;
+    content: "";
+}
+
+.course-map-layers [data-course-layer="restroom"]::before {
+    border-radius: 2px;
+    background: #ceaaf1;
+}
+
+.course-map-layers button span {
+    color: var(--course-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.course-map-layers button[aria-pressed="false"] {
+    opacity: 0.6;
+}
+
+.course-restrooms {
+    padding: 5px clamp(12px, 3vw, 20px);
+    border-bottom: 1px solid var(--course-edge);
+}
+
+.course-restrooms summary,
+.course-restrooms button {
+    min-height: 42px;
+    padding: 8px 4px;
+    color: var(--course-text);
+    font-size: 0.82rem;
+    font-weight: 750;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.course-restrooms summary::marker {
+    color: #ceaaf1;
+}
+
+.course-restrooms button {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    padding-inline: 10px;
+    border: 1px solid var(--course-edge);
+    border-radius: 8px;
+    background: #282e39;
+    font-family: inherit;
+    text-align: left;
+}
+
+.course-map-landmarks button[aria-pressed="true"] {
+    border-color: var(--course-gold);
+    background: #3a3221;
+    color: #ffe196;
+}
+
+.course-elevation {
+    margin: 0;
+    padding: clamp(14px, 3vw, 22px);
+}
+
+.course-elevation figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px 12px;
+}
+
+.course-elevation figcaption strong {
+    font-size: 1.07rem;
+}
+
+.course-elevation figcaption span {
+    margin-left: 7px;
+    color: var(--course-muted);
+    font-size: 0.72rem;
+}
+
+.course-elevation output {
+    color: var(--course-gold);
+    font-size: 0.87rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.course-elevation canvas {
+    display: block;
+    width: 100%;
+    height: 146px;
+    margin-top: 15px;
+}
+
+.course-distance-control input[type="range"] {
+    width: 100%;
+    height: 38px;
+    margin: 0;
+    accent-color: var(--course-gold);
+    color-scheme: dark;
+}
+
+.course-map-actions {
+    padding: 11px clamp(12px, 3vw, 20px);
+    border-top: 1px solid var(--course-edge);
+}
+
+.course-map-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--course-text);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-underline-offset: 4px;
+}
+
+.course-map-actions a[download] {
+    background: var(--course-gold);
+    color: #1c1a13;
+    text-decoration: none;
+}
+
+.article-course-map :is(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--course-gold);
+    outline-offset: 2px;
+}
+
+.article-race-forecast {
+    margin: 24px 0;
+    padding: clamp(16px, 4vw, 22px);
+    border: 1px solid #cbdde2;
+    border-radius: 18px;
+    background: #eef7f8;
+    color: #183a48;
+}
+
+.race-forecast-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 3px 12px;
+}
+
+.race-forecast-head h3,
+.race-forecast-head p {
+    margin: 0;
+}
+
+.race-forecast-head p,
+.race-forecast-normal,
+.race-forecast-sources {
+    font-size: 0.82rem;
+}
+
+.race-forecast-status,
+.race-forecast-normal {
+    margin: 11px 0 0;
+    line-height: 1.65;
+}
+
+.race-forecast-status {
+    font-size: 0.91rem;
+}
+
+.race-forecast-hours {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.race-forecast-hours[hidden] {
+    display: none;
+}
+
+.race-forecast-hours li {
+    display: grid;
+    gap: 3px;
+    padding: 8px;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 0.74rem;
+}
+
+.race-forecast-hours strong {
+    font-size: 1.12rem;
+    line-height: 1.25;
+}
+
+@media (max-width: 420px) {
+    .race-forecast-hours {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.race-forecast-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 12px;
+}
+
+.race-forecast-sources a {
+    color: #164654;
+    font-weight: 800;
+    text-underline-offset: 3px;
+}
+
 .article-formula {
     margin-bottom: 22px !important;
     padding: 20px 22px;
