@@ -232,6 +232,8 @@
                 "raceForecast": {
                     "date": "2027-02-28",
                     "dateLabel": "2월 28일",
+                    "locationLabel": "국채보상운동기념공원",
+                    "normalsLabel": "대구",
                     "latitude": 35.8693,
                     "longitude": 128.6017,
                     "hours": ["07:00", "08:00", "11:00", "12:00", "13:00", "14:00"],
@@ -303,6 +305,145 @@
             {"authors": "변예주 기자", "title": "대구 한낮 22.3도‥23일은 낮 기온 뚝", "journal": "대구MBC", "year": 2026, "url": "https://dgmbc.com/NewsArticle/825990", "supports": "2026년 대회일인 2월 22일 대구의 낮 최고기온."},
             {"authors": "Castellani JW 등", "title": "ACSM Expert Consensus Statement: Injury Prevention and Exercise Performance during Cold-Weather Exercise", "journal": "Current Sports Medicine Reports", "year": 2021, "doi": "10.1249/JSR.0000000000000907", "url": "https://discovery.ucl.ac.uk/id/eprint/10138556/", "supports": "바람·습기에 따른 체온 유지와 운동 강도 및 개인 상태에 맞춘 옷 겹쳐 입기, 운동 전후의 보온."},
             {"authors": "Burke LM 등", "title": "International Association of Athletics Federations Consensus Statement 2019: Nutrition for Athletics", "journal": "International Journal of Sport Nutrition and Exercise Metabolism", "year": 2019, "url": "https://worldathletics.org/download/download?filename=23fb9de0-6699-4d5b-b075-42f5da5518f5.pdf&urlslug=Nutrition+for+Athletics+-+2019+IAAF+Consensus+Statement#page=8", "supports": "장거리 경기의 소요 시간, 급수·보급 접근성, 소화 상태를 고려한 개인별 보급 계획과 사전 연습."}
+        ]
+    },
+    {
+        "id": "spring-marathon-2027-seoul",
+        "type": "article",
+        "category": "대회 준비",
+        "title": "2027 동아 서울마라톤 풀코스 준비 가이드",
+        "summary": "3월 21일 광화문 집결부터 서울의 아침 복장, 5시간 제한에 맞춘 레이스 계획까지. 2026년 풀코스 참고 GPX로 주요 구간을 살펴봅니다.",
+        "level": "풀코스 참가 러너",
+        "duration": "읽기 8분",
+        "purposeTags": ["서울마라톤", "풀마라톤", "전날 준비"],
+        "updated": "2026-12-29",
+        "heroImage": "img/PO6C0148.jpg",
+        "heroAlt": "노란 상의를 입고 응원하는 크루원들 사이를 달리는 모두의러닝 러너",
+        "heroCredit": "모두의러닝 자료 사진",
+        "sourceLabel": "2027 봄 마라톤 준비 · 3부",
+        "author": "모두의러닝",
+        "authorImage": "img/mrc_logo_1.svg",
+        "authorImageAlt": "",
+        "authorNote": "2026년 12월 29일에 서울마라톤 조직위원회, 서울시와 기상청 자료를 확인했습니다. 2027년 정식 코스와 출발 시각, 교통 통제는 대회 전 최종 공지를 확인하세요.",
+        "keyPoints": [
+            "3월 21일 일요일. 풀코스 오전 6시 30분 광화문광장 집결 예정.",
+            "풀코스 제한시간 5시간. 하프 통과와 급수 정차 시간까지 계산해 두세요.",
+            "2027년 세부 코스 공개 전까지 2026년 풀코스 지도와 GPX를 참고하세요."
+        ],
+        "articleSections": [
+            {
+                "title": "일요일 아침 광화문, 작년과 달라진 점",
+                "paragraphs": [
+                    "2027 서울마라톤 겸 제97회 동아마라톤은 <strong>3월 21일 일요일</strong>에 열립니다. 풀코스는 <strong>오전 6시 30분까지 광화문광장</strong>에 모일 예정입니다. 10km는 같은 시각 잠실종합운동장 일원에서 집결할 예정이므로, 일행과 함께 출발하더라도 종목별로 목적지를 확인하세요. <a href='#reference-1'>[1]</a> <a href='#reference-2'>[2]</a>",
+                    "훈련량과 전날 식사 계획은 <a href='training-detail.html?id=spring-marathon-2027-full-taper'>1부 · 풀마라톤 마지막 3주와 대회 전날</a>에서 확인할 수 있습니다. 대구 편은 <a href='training-detail.html?id=spring-marathon-2027-daegu'>2부 · 2027 대구마라톤 풀코스 준비 가이드</a>에 있습니다. 대회가 내일이라면 <a href='#seoul-race-eve-checklist'>전날 체크리스트</a>로 바로 가세요."
+                ],
+                "items": [
+                    {"heading": "대회일 · 3월 15일에서 3월 21일로", "text": "2026년에는 3월 15일에 열렸고, 2027년에는 날짜가 6일 뒤입니다. 2026년엔 오전 6시 30분에 집결해 오전 7시 30분에 출발했습니다. 2027년 요강에는 오전 6시 30분 집결이 예정돼 있으며, 첫 출발과 내 그룹 출발 시각은 최종 안내를 확인해야 합니다. <a href='#reference-2'>[2]</a> <a href='#reference-3'>[3]</a>"},
+                    {"heading": "출발 그룹 · A~G에서 A~H로 한 그룹 추가 예정", "text": "2026년 광화문 배치도에는 명예의 전당과 A~G그룹이 표시됐습니다. 2027년 안내는 명예의 전당 S그룹에 이어 A~H그룹 순으로 출발하는 일정입니다. 조직위는 2026년 완주 기록 분포를 바탕으로 그룹을 설정한다고 밝혔습니다. 올해 배번호에서 내 그룹을 다시 확인하세요. <a href='#reference-2'>[2]</a> <a href='#reference-5'>[5]</a>"},
+                    {"heading": "풀코스 · 세부 경로와 결승 동선은 추후 공개", "text": "2026년 결승은 잠실종합운동장 동문이었습니다. 2027년판은 공식 코스 페이지가 아직 공개 전이라 반환점, 한강을 건너는 구간, 결승 진입로가 작년과 어떻게 달라질지 확인할 수 없습니다. <a href='#reference-4'>[4]</a> <a href='#reference-6'>[6]</a>"}
+                ]
+            },
+            {
+                "id": "seoul-course-map",
+                "title": "광화문에서 잠실까지, 2026년 풀코스 참고 지도",
+                "paragraphs": [
+                    "<strong>2027년 공식 코스 발표 전</strong>입니다. 아래 지도와 GPX는 서울시의 <strong>2026년 풀코스 교통통제도</strong>와 조직위의 대회장 배치도를 바탕으로 OpenStreetMap 도로를 연결한 약 42.25km의 참고 경로입니다. 슬라이더 거리와 급수 핀 좌표는 42.195km에 맞춰 환산했습니다. 실제 대회에서는 현장 거리 표지와 안내를 따르세요. <a href='#reference-4'>[4]</a> <a href='#reference-5'>[5]</a> <a href='#reference-6'>[6]</a>",
+                    "거리 슬라이더와 지점 버튼으로 반환점과 잠실대교를 살펴볼 수 있습니다. 파란 핀은 <strong>2026년 5~40km 급수대 구간</strong>입니다. 2027년 유의사항에도 5km마다 생수와 이온음료, 20km·30km에 간식이 안내돼 있습니다. 간식 품목과 실제 배치, 임시 화장실은 최종 참가자 안내를 확인하세요. <a href='#reference-2'>[2]</a> <a href='#reference-7'>[7]</a>"
+                ],
+                "courseMap": {
+                    "gpx": "data/seoul-marathon-2026-reference.gpx",
+                    "officialMap": "https://mediahub.seoul.go.kr/archives/2017411",
+                    "distance": 42.195,
+                    "label": "2026 풀코스 참고",
+                    "gpxLabel": "2026 참고 GPX 받기",
+                    "officialMapLabel": "서울시 2026 코스 자료"
+                },
+                "items": [
+                    {"heading": "광화문·숭례문·을지로 · 첫 5km에 추월로 힘 빼지 않기", "text": "2026년에는 세종대로를 내려가 숭례문을 돌아 을지로로 들어간 뒤 DDP 일대에서 돌아왔습니다. 출발 직후와 반환점 앞에서 대열이 압축되기 쉬우니, 첫 5km는 사람 사이를 가로지르기보다 미리 정해 둔 호흡과 보폭을 찾는 데 쓰세요."},
+                    {"heading": "청계천·고산자교·종로 · 왕복 뒤에 남은 거리 계산하기", "text": "청계천 옆 도로를 따라 동쪽 고산자교 일대까지 간 뒤 모전교 쪽으로 돌아와 종로로 접어들었습니다. 같은 하천을 양방향으로 달릴 때 바람이 달라질 수 있습니다. 도심 건물 사이에서 시계의 순간 페이스가 튀면 공식 거리 표지 사이의 평균으로 리듬을 확인하세요."},
+                    {"heading": "신설동·군자·어린이대공원 · 방향이 바뀌어도 보급 이어가기", "text": "종로를 지나 신설동에서 천호대로를 타고 군자역에서 능동로로 꺾은 뒤, 어린이대공원역에서 광나루로를 따라 성동교로 이어졌습니다. 이 구간에선 지나갈 역 이름과 다음 보급 시점을 함께 기억해 두면, 시계를 자주 보지 않아도 계획을 이어가기 쉽습니다."},
+                    {"heading": "서울숲·잠실대교·잠실 · 한강을 건너고도 레이스는 남는다", "text": "작년에는 서울숲에서 뚝섬로를 따라 잠실대교를 건넌 뒤, 잠실역에서 서쪽 올림픽로로 들어가 종합운동장 동문으로 골인했습니다. 다리 진입부의 경사와 맞바람이 겹치면 평지 페이스를 잠시 내려놓고 호흡으로 강도를 맞추세요. 잠실역에서도 결승까지 올림픽로 구간이 남습니다."}
+                ]
+            },
+            {
+                "id": "seoul-race-access",
+                "title": "광화문에 도착해 내 출발 줄까지 가는 법",
+                "paragraphs": [
+                    "주최 측은 출발지 주차가 불가하다고 안내합니다. 풀코스는 <strong>5호선 광화문역</strong>이나 <strong>3호선 경복궁역</strong>에서 광화문광장으로 접근할 수 있습니다. 1·2호선 시청역은 남쪽 접근 대안입니다. 대회 전날 일요일 첫차와 환승, 역에서 내 그룹 대기 구역까지 걸리는 시간을 확인하세요. 출구는 대회 배치도와 현장 보행 통제를 우선하세요. <a href='#reference-2'>[2]</a> <a href='#reference-8'>[8]</a> <a href='#reference-9'>[9]</a>",
+                    "2026년에는 도심부터 한강과 잠실까지 순차 통제가 있었습니다. 2027년 버스 우회나 택시 하차 지점을 정할 땐 <a href='#reference-11'>서울시 교통정보 TOPIS</a>와 <a href='#reference-12'>대회 공지</a>를 확인하세요. 작년 결승인 잠실종합운동장 일대는 2·9호선 종합운동장역으로 접근할 수 있습니다. 응원 일행과는 올해 결승 배치도가 나온 뒤 출구나 건물 이름까지 정해 두면 좋습니다. <a href='#reference-4'>[4]</a> <a href='#reference-10'>[10]</a>"
+                ],
+                "steps": [
+                    "배번호와 물품보관 안내를 캡처하고, 오전 6시 30분 집결 전에 역에서 광장까지 걸을 시간을 넣습니다.",
+                    "대기용 겉옷과 달릴 옷을 구분하고, 화장실·물품보관소를 거쳐 내 그룹 대기 구역으로 이동합니다.",
+                    "배번호를 상의 앞쪽에 보이게 붙이고, 배정받은 그룹에서 출발합니다. 기록은 출발 매트를 밟을 때부터 측정됩니다."
+                ],
+                "callout": "국내 참가자의 배번호와 기념품은 신청 주소로 사전 택배 발송됩니다. 해외 접수 참가자는 엑스포 현장 수령 안내를 확인하세요. 물품보관 마감, 차량 위치와 짐 수령 동선은 각자의 최종 안내를 따르세요. <a href='#reference-2'>[2]</a> <a href='#reference-13'>[13]</a>"
+            },
+            {
+                "id": "seoul-race-weather",
+                "title": "3월 서울의 두 가지 복장, 서 있을 때와 달릴 때",
+                "paragraphs": [
+                    "기상청 서울 관측소(108)의 1991~2020년 <strong>3월 21일 평년 일최저는 3.0℃, 일최고는 12.5℃</strong>입니다. 2026년 대회가 열린 3월 15일의 실제 일최저는 <strong>4.2℃</strong>, 일최고는 <strong>11.4℃</strong>였습니다. 일최저와 일최고는 하루의 관측값입니다. 대회 직전에는 광화문에 도착할 때와 출발할 때, 예상 완주 시각의 기온·체감온도·강수·돌풍을 시간별로 확인하세요. <a href='#reference-14'>[14]</a> <a href='#reference-15'>[15]</a> <a href='#reference-16'>[16]</a>"
+                ],
+                "raceForecast": {
+                    "date": "2027-03-21",
+                    "dateLabel": "3월 21일",
+                    "locationLabel": "광화문광장",
+                    "normalsLabel": "서울",
+                    "latitude": 37.5715,
+                    "longitude": 126.9769,
+                    "hours": ["06:00", "07:00", "08:00", "10:00", "12:00", "13:00"],
+                    "normals": {"low": 3.0, "high": 12.5},
+                    "officialForecast": "https://www.weather.go.kr/w/forecast/overall/short-term.do?stnId=109"
+                },
+                "items": [
+                    {"heading": "광화문 대기 · 몸이 식기 전에 덧입기", "text": "물품을 맡기고 그룹에 들어가면 움직이는 시간이 줄어듭니다. 이때 입을 겉옷을 따로 생각해 두세요. 출발 전에 동행에게 건네거나, 휴대할 계획이라면 접어서 넣을 공간을 미리 확인해 두면 됩니다."},
+                    {"heading": "레이스 중 · 지퍼와 장갑으로 먼저 조절하기", "text": "바람이 약하고 오전에 빠르게 따뜻해진다면 익숙한 러닝복에 벗을 수 있는 장갑이나 팔토시를 더하세요. 찬 바람이나 비가 이어진다면 장거리주에서 입어 본 얇은 겉옷을 고려하세요. 광화문 바람과 한강 위 바람은 다를 수 있으니, 올해 교량 구간이 발표되면 통과할 시간대의 해당 지역 예보도 보세요."},
+                    {"heading": "완주 뒤 · 젖은 상의를 갈아입고 만나기", "text": "걸음을 늦추면 달릴 때보다 열을 덜 만듭니다. 물품보관 가방 맨 위에 마른 상의와 겉옷을 넣어, 사진이나 약속 장소로 이동하기 전에 꺼내 입을 수 있게 하세요. <a href='#reference-17'>[17]</a>"}
+                ]
+            },
+            {
+                "id": "seoul-race-plan",
+                "title": "3시간 30분부터 4시간 45분까지, 내 시간표로 달리기",
+                "paragraphs": [
+                    "아래 통과 기록은 <strong>본인이 출발 매트를 밟은 뒤</strong>의 경과 시간입니다. 42.195km에 같은 페이스를 나눈 예시라 급수·화장실 정차를 별도로 포함하지 않았습니다. 주최 측은 풀코스 <strong>5시간 제한</strong>을 엄격히 적용한다고 안내합니다. 기록 계측과 구간별 통제 해제 시각은 각각 확인하고, 당일에는 진행요원의 안내를 따르세요. <a href='#reference-2'>[2]</a>"
+                ],
+                "items": [
+                    {"heading": "3시간 30분 · 평균 4분 59초/km", "text": "하프 1시간 45분, 35km 약 2시간 54분입니다. 첫 5km는 약 25분을 기준으로 체력을 아끼고, 반환 뒤에 쫓아가며 시간을 만회하려 하지 마세요. 20km 간식보다 먼저 장거리주에서 연습한 보급을 시작하고, 바람이나 경사에서 느려진 기록은 다음 평지에서 호흡을 회복한 뒤 판단하세요."},
+                    {"heading": "4시간 · 평균 5분 41초/km", "text": "하프 2시간, 35km 약 3시간 19분입니다. 5km마다 약 28분이므로 급수대까지 걸리는 시간과 평소 젤 간격을 함께 보세요. 급수할 때는 앞뒤를 살피며 옆으로 붙고, 멈추는 시간이 생기면 다음 1km에 한꺼번에 만회하기보다 다시 편한 리듬을 찾는 편이 좋습니다."},
+                    {"heading": "4시간 45분 · 평균 6분 45초/km", "text": "하프 2시간 22분 30초, 35km 약 3시간 56분입니다. 5km마다 약 34분이고 목표 기록과 5시간 사이 차이는 15분입니다. 예를 들어 급수 8곳에서 30초씩, 화장실에서 3분을 쓰면 정차에만 7분이 걸립니다. 늦은 그룹이라면 예상 출발 시각과 최종 구간 통제 안내로도 계획을 확인하세요. 간식 품목에 기대지 않고 연습한 보급을 챙기세요."}
+                ],
+                "callout": "20km·30km 간식은 보급 계획의 선택지입니다. 대회에서 쓰려는 탄수화물과 음료의 조합은 장거리주에서 미리 먹어 보고, 어느 시간대에 어느 정도 들어가는지 확인해 두세요. <a href='#reference-2'>[2]</a> <a href='#reference-18'>[18]</a>"
+            },
+            {
+                "id": "seoul-race-eve-checklist",
+                "title": "서울마라톤 전날, 나가기 전에 체크할 일",
+                "checklist": [
+                    {"heading": "오후 · 광화문 가는 길과 내 그룹 확인", "items": ["조직위 공지에서 풀코스 집결, 그룹 출발, 물품보관 마감, 중간 통과 기준과 결승 배치도를 확인했다.", "일요일 첫차와 환승, 광장까지 도보 시간을 확인했다. 응원 일행과 결승 뒤 만날 장소를 정했다."]},
+                    {"heading": "저녁 · 내일 입고 먹을 것 펼쳐 두기", "items": ["배번호와 고정 도구, 신발·양말·시계, 공식 안내에 맞춘 물품보관 가방을 챙겼다. 시계와 휴대전화를 충전했다.", "집결·출발·예상 완주 시간의 예보를 봤다. 대기용과 레이스용 옷을 골랐고, 결승 뒤 갈아입을 마른 상의를 가방 위에 넣었다.", "평소 먹던 아침 식사와 젤을 준비했다. 첫 보급 시간과 물을 마실 구간을 정했다."]},
+                    {"heading": "잠들기 전 · 아침과 레이스 시간표 확정", "items": ["기상·아침 식사·숙소 출발 알람을 맞췄다. 배치도와 교통 통제 공지를 캡처했다.", "하프와 35km의 목표 경과 시간을 적었다. 급수·화장실 정차와 결승 뒤 짐 찾는 시간도 일정에 넣었다."]}
+                ]
+            }
+        ],
+        "references": [
+            {"authors": "서울마라톤 조직위원회", "title": "2027 서울마라톤 대회개요", "journal": "서울마라톤 공식 홈페이지", "year": 2027, "url": "https://www.seoul-marathon.com/96", "supports": "대회 날짜와 종목별 예정 집결 장소."},
+            {"authors": "서울마라톤 조직위원회", "title": "2027 서울마라톤 참가자 유의사항", "journal": "서울마라톤 공식 홈페이지", "year": 2027, "url": "https://www.seoul-marathon.com/95", "supports": "집결 예정 시각, 출발 그룹과 기록 계측, 풀코스 5시간 제한, 보급, 물품보관과 번호표 발송."},
+            {"authors": "서울시 미래한강본부", "title": "2026 서울마라톤 행사 안내", "journal": "한강공원", "year": 2026, "url": "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=365&mid=538", "supports": "2026년 대회일과 06시 30분 집결·07시 30분 출발, 풀코스 거리와 제한시간."},
+            {"authors": "서울특별시", "title": "2026 서울마라톤 구간별 교통통제도", "journal": "내 손안에 서울", "year": 2026, "url": "https://mediahub.seoul.go.kr/archives/2017411", "supports": "광화문에서 잠실종합운동장 동문까지 풀코스 경유지와 2026년 구간별 통제 자료."},
+            {"authors": "서울마라톤 조직위원회", "title": "2026 서울마라톤 대회장 배치도", "journal": "서울마라톤 공식 홈페이지", "year": 2026, "url": "https://en.seoul-marathon.com/60/?bmode=view&idx=170394412", "supports": "2026년 풀코스 광화문 출발 그룹과 잠실 동문 결승 진입 방향."},
+            {"authors": "서울마라톤 조직위원회", "title": "2027 서울마라톤 코스 안내", "journal": "서울마라톤 공식 홈페이지", "year": 2027, "url": "https://www.seoul-marathon.com/91", "supports": "세부 코스 공지 페이지. 2026년 12월 29일 확인 당시 공개 예정으로 표시됐습니다."},
+            {"authors": "서울마라톤 조직위원회", "title": "2026 서울마라톤 급수대 안내", "journal": "서울마라톤 공식 홈페이지", "year": 2026, "url": "https://en.seoul-marathon.com/60/?bmode=view&idx=170393920", "supports": "2026년 풀코스에서 5km마다 운영한 급수대 8곳."},
+            {"authors": "서울특별시", "title": "광화문광장 오시는 길", "journal": "광화문광장", "year": "상시 안내", "url": "https://gwanghwamun.seoul.go.kr/ghm/contents/16.do?mid=1009", "supports": "광화문역과 경복궁역에서 광장으로 접근하는 평상시 경로."},
+            {"authors": "서울특별시", "title": "서울광장 오시는 길", "journal": "서울광장", "year": "상시 안내", "url": "https://plaza.seoul.go.kr/archives/262", "supports": "시청역에서 광화문 남쪽의 서울광장 일대로 접근하는 평상시 경로."},
+            {"authors": "서울특별시 체육시설관리사업소", "title": "잠실종합운동장 찾아오시는 길", "journal": "체육시설관리사업소", "year": "상시 안내", "url": "https://stadium.seoul.go.kr/about/location", "supports": "2·9호선 종합운동장역에서 잠실종합운동장으로 접근하는 평상시 경로."},
+            {"authors": "서울특별시", "title": "서울시 교통정보 TOPIS", "journal": "서울시 교통정보 시스템", "year": "수시 갱신", "url": "https://topis.seoul.go.kr/", "supports": "대회 전후 도로 통제와 교통 상황을 확인할 수 있습니다."},
+            {"authors": "서울마라톤 조직위원회", "title": "서울마라톤 공지사항", "journal": "서울마라톤 공식 홈페이지", "year": "수시 갱신", "url": "https://www.seoul-marathon.com/94", "supports": "대회 직전 집결, 배치도, 교통과 참가자 최종 안내 확인."},
+            {"authors": "서울마라톤 조직위원회", "title": "2027 서울마라톤 해외 참가 신청 안내", "journal": "서울마라톤 공식 홈페이지", "year": 2026, "url": "https://en.seoul-marathon.com/60/?bmode=view&idx=173536131", "supports": "해외 접수 참가자의 엑스포 현장 레이스팩 수령 방식."},
+            {"authors": "기상청", "title": "한국 기후평년값 1991~2020 기후표", "journal": "기상자료개방포털", "year": 2021, "url": "https://data.kma.go.kr/normals/table.do", "supports": "서울 관측소(108)의 3월 21일 일최저·일최고 평년값."},
+            {"authors": "기상청", "title": "서울 관측소 2026년 3월 일별 지상관측", "journal": "날씨누리", "year": 2026, "url": "https://www.weather.go.kr/w/weather/land/past-obs/obs-by-day.do?stn=108&yy=2026&mm=3&obs=1", "supports": "2026년 서울마라톤 당일인 3월 15일의 일최저·일최고 기온."},
+            {"authors": "기상청", "title": "수도권 단기예보", "journal": "날씨누리", "year": "수시 갱신", "url": "https://www.weather.go.kr/w/forecast/overall/short-term.do?stnId=109", "supports": "서울 출발지와 결승지 일대의 시간별 기온·바람·강수 확인."},
+            {"authors": "Castellani JW 등", "title": "ACSM Expert Consensus Statement: Injury Prevention and Exercise Performance during Cold-Weather Exercise", "journal": "Current Sports Medicine Reports", "year": 2021, "doi": "10.1249/JSR.0000000000000907", "url": "https://discovery.ucl.ac.uk/id/eprint/10138556/", "supports": "바람과 습기에 맞춘 옷 겹쳐 입기, 운동 강도가 줄어들 때 보온하기."},
+            {"authors": "Burke LM 등", "title": "International Association of Athletics Federations Consensus Statement 2019: Nutrition for Athletics", "journal": "International Journal of Sport Nutrition and Exercise Metabolism", "year": 2019, "url": "https://worldathletics.org/download/download?filename=23fb9de0-6699-4d5b-b075-42f5da5518f5.pdf&urlslug=Nutrition+for+Athletics+-+2019+IAAF+Consensus+Statement#page=8", "supports": "대회 시간과 급수 환경, 소화 상태를 고려한 계획과 훈련 중 보급 연습."}
         ]
     },
     {

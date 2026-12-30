@@ -164,22 +164,24 @@ function drawElevation(canvas, profile, km) {
     context.fill();
 }
 
-export async function mountCourseMap(container, { gpx, profile }) {
+export async function mountCourseMap(container, { gpx, profile, distance = profile?.at(-1)[0] }) {
     const chart = container.querySelector("[data-course-elevation]");
     const canvas = chart.querySelector("canvas");
     const slider = chart.querySelector("input");
     const output = chart.querySelector("output");
     const status = container.querySelector("[data-map-status]");
-    const total = profile.at(-1)[0];
     const redraw = () => {
         const km = slider.valueAsNumber;
-        output.textContent = `${Number(km.toFixed(2))} km · 약 ${Math.round(elevationAt(profile, km))} m`;
+        output.textContent = `${Number(km.toFixed(2))} km`;
+        if (canvas) {
+            output.textContent += ` · 약 ${Math.round(elevationAt(profile, km))} m`;
+            drawElevation(canvas, profile, km);
+        }
         slider.setAttribute("aria-valuetext", output.textContent);
-        drawElevation(canvas, profile, km);
     };
     chart.hidden = false;
     slider.addEventListener("input", redraw);
-    new ResizeObserver(redraw).observe(canvas);
+    if (canvas) new ResizeObserver(redraw).observe(canvas);
     redraw();
 
     const [L, { points, landmarks }] = await Promise.all([loadLeaflet(), readCourse(gpx)]);
@@ -200,14 +202,20 @@ export async function mountCourseMap(container, { gpx, profile }) {
         L.polyline(points, { color: "#202631", weight: 8, interactive: false }),
         L.polyline(points, { color: "#ffc93d", weight: 4.5, interactive: false })
     ]).addTo(map);
-    const fitTrack = () => map.fitBounds(track.getBounds(), { padding: [20, 20], animate: false });
+    const fitTrack = () => map.fitBounds(track.getBounds(), {
+        paddingTopLeft: touchMap ? [44, 32] : [24, 24],
+        paddingBottomRight: touchMap ? [22, 42] : [24, 24],
+        animate: false
+    });
     const updateMarkerDensity = () => mapView.classList.toggle("course-map-overview", map.getZoom() < 13);
     map.on("zoomend", updateMarkerDensity);
     fitTrack();
     updateMarkerDensity();
     status.hidden = true;
     tiles.on("tileerror", () => {
-        status.textContent = "배경 지도를 불러오지 못했습니다. 코스 선과 고도는 계속 볼 수 있습니다.";
+        status.textContent = canvas
+            ? "배경 지도를 불러오지 못했습니다. 코스 선과 고도는 계속 볼 수 있습니다."
+            : "배경 지도를 불러오지 못했습니다. 코스 선은 계속 볼 수 있습니다.";
         status.hidden = false;
     });
     tiles.on("load", () => {
@@ -242,7 +250,7 @@ export async function mountCourseMap(container, { gpx, profile }) {
     }
 
     const cursor = L.circleMarker(points[0], { radius: 6, color: "#17202c", weight: 2, fillColor: "#fff4c6", fillOpacity: 1, interactive: false }).addTo(map);
-    const locate = buildCourseLocator(map, points, landmarks, total);
+    const locate = buildCourseLocator(map, points, landmarks, distance);
     const moveCursor = () => {
         const position = locate(slider.valueAsNumber);
         cursor.setLatLng(position);
@@ -288,7 +296,7 @@ export async function mountCourseMap(container, { gpx, profile }) {
         if (point.kind === "turn") {
             turn += 1;
         }
-        const labels = { start: "S", turn, hill: "▲", water: point.km, restroom: "WC" };
+        const labels = { start: "S", finish: "F", landmark: "◆", turn, hill: "▲", water: point.km, restroom: "WC" };
         symbol.textContent = labels[point.kind];
         symbol.setAttribute("aria-hidden", "true");
         if (point.banana) {

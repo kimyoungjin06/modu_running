@@ -31,11 +31,14 @@
         `;
     };
 
-    const renderCourseMap = ({ gpx, officialMap, profile }) => `
+    const renderCourseMap = ({
+        gpx, officialMap, profile, distance = profile?.at(-1)[0],
+        label = "풀코스", officialMapLabel = "공식 코스맵", gpxLabel = "참고용 GPX 받기"
+    }) => `
         <div class="article-course-map" data-course-map>
             <div class="course-map-stage">
-                <div class="course-map-view" data-map-view role="region" aria-label="풀코스 지도"></div>
-                <div class="course-map-distance">풀코스 <strong>${profile.at(-1)[0]} <span>km</span></strong></div>
+                <div class="course-map-view" data-map-view role="region" aria-label="${label} 지도"></div>
+                <div class="course-map-distance">${label} <strong>${distance} <span>km</span></strong></div>
                 <div class="course-map-tools">
                     <button type="button" data-map-reset hidden>전체 보기</button>
                     <button type="button" data-map-pan aria-pressed="false" hidden>지도 이동</button>
@@ -54,32 +57,34 @@
             </details>
             <figure class="course-elevation" data-course-elevation hidden>
                 <figcaption>
-                    <div><strong>고도표</strong><span>공식 고저도 요약</span></div>
+                    ${profile
+                        ? "<div><strong>고도표</strong><span>공식 고저도 요약</span></div>"
+                        : "<div><strong>거리로 코스 살펴보기</strong></div>"}
                     <output for="course-distance" data-course-output></output>
                 </figcaption>
-                <canvas role="img" aria-label="약 26km와 34.6km에 오르막이 있는 풀코스 고저도"></canvas>
+                ${profile ? '<canvas role="img" aria-label="약 26km와 34.6km에 오르막이 있는 풀코스 고저도"></canvas>' : ""}
                 <div class="course-distance-control">
-                    <label class="sr-only" for="course-distance">거리별 고도 탐색</label>
-                    <input id="course-distance" type="range" min="0" max="${profile.at(-1)[0]}" value="0" step="any">
+                    <label class="sr-only" for="course-distance">${profile ? "거리별 고도 탐색" : "거리별 코스 탐색"}</label>
+                    <input id="course-distance" type="range" min="0" max="${distance}" value="0" step="any">
                 </div>
                 <div class="course-map-landmarks" data-course-landmarks></div>
             </figure>
             <div class="course-map-actions">
-                <a href="${gpx}" download>참고용 GPX 받기 <span aria-hidden="true">↓</span></a>
-                <a href="${officialMap}" target="_blank" rel="noopener noreferrer">공식 코스맵 <span aria-hidden="true">↗</span></a>
+                <a href="${gpx}" download>${gpxLabel} <span aria-hidden="true">↓</span></a>
+                <a href="${officialMap}" target="_blank" rel="noopener noreferrer">${officialMapLabel} <span aria-hidden="true">↗</span></a>
             </div>
         </div>
     `;
 
-    const renderRaceForecast = ({ dateLabel, officialForecast, normals }) => `
+    const renderRaceForecast = ({ dateLabel, officialForecast, normals, locationLabel, normalsLabel }) => `
         <section class="article-race-forecast" data-race-forecast aria-label="대회일 날씨">
             <div class="race-forecast-head">
                 <h3>대회일 날씨</h3>
-                <p>${dateLabel} · 국채보상운동기념공원</p>
+                <p>${dateLabel} · ${locationLabel}</p>
             </div>
             <p class="race-forecast-status" data-forecast-status role="status">대회일 예보가 제공되면 여기에 표시됩니다.</p>
             <ul class="race-forecast-hours" data-forecast-hours hidden></ul>
-            <p class="race-forecast-normal" data-forecast-normal>${dateLabel} 대구 평년값 <strong>최저 ${normals.low}℃ / 최고 ${normals.high}℃</strong></p>
+            <p class="race-forecast-normal" data-forecast-normal>${dateLabel} ${normalsLabel} 평년값 <strong>최저 ${normals.low.toFixed(1)}℃ / 최고 ${normals.high.toFixed(1)}℃</strong></p>
             <div class="race-forecast-sources">
                 <a href="${officialForecast}" target="_blank" rel="noopener noreferrer">기상청 날씨누리 ↗</a>
                 <a href="https://open-meteo.com/" data-forecast-source target="_blank" rel="noopener noreferrer" hidden>예보 데이터 · Open-Meteo</a>
@@ -201,7 +206,7 @@
             const initializeMap = () => import("./training-course-map.js")
                 .then(({ mountCourseMap }) => mountCourseMap(courseMap, mapSection.courseMap))
                 .catch(() => {
-                    courseMap.querySelector("[data-map-status]").textContent = "지도를 불러오지 못했습니다. 공식 코스맵이나 GPX를 확인해 주세요.";
+                    courseMap.querySelector("[data-map-status]").textContent = "지도를 불러오지 못했습니다. 아래 코스 자료와 GPX를 이용할 수 있습니다.";
                 });
             const observer = new IntersectionObserver(([entry]) => {
                 if (entry.isIntersecting) {
