@@ -2,7 +2,7 @@
   "source": {
     "name": "마라톤GO",
     "url": "https://marathongo.co.kr/raceSchedule/domestic",
-    "retrievedAt": "2026-12-30T10:54:10+09:00",
+    "retrievedAt": "2026-12-31T10:44:42+09:00",
     "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요."
   },
   "races": [
@@ -49,7 +49,7 @@
       "raceDate": "2027-01-10",
       "registrationOpen": "2026-10-12",
       "registrationClose": "2026-12-30",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "half",
@@ -125,7 +125,7 @@
       "raceDate": "2027-01-30",
       "registrationOpen": "2026-11-23",
       "registrationClose": "2026-12-30",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "half",
