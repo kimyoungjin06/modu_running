@@ -2,7 +2,7 @@
   "source": {
     "name": "마라톤GO",
     "url": "https://marathongo.co.kr/raceSchedule/domestic",
-    "retrievedAt": "2026-12-31T10:44:42+09:00",
+    "retrievedAt": "2027-01-01T10:55:47+09:00",
     "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요."
   },
   "races": [
@@ -333,7 +333,7 @@
       "raceDate": "2027-02-21",
       "registrationOpen": "2026-09-17",
       "registrationClose": "2026-12-31",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "full",
@@ -868,7 +868,7 @@
       "raceDate": "2027-03-27",
       "registrationOpen": "2027-01-01",
       "registrationClose": "2027-02-21",
-      "registrationStatus": "접수전",
+      "registrationStatus": "접수중",
       "soldOut": false,
       "courses": [
         "full",
@@ -906,7 +906,7 @@
       "raceDate": "2027-03-28",
       "registrationOpen": "2026-12-01",
       "registrationClose": "2026-12-31",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "full",
@@ -1019,7 +1019,7 @@
       "raceDate": "2027-04-04",
       "registrationOpen": "2026-11-23",
       "registrationClose": "2026-12-31",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "full",
@@ -1247,7 +1247,7 @@
       "raceDate": "2027-04-18",
       "registrationOpen": "2026-11-01",
       "registrationClose": "2026-12-31",
-      "registrationStatus": "접수중",
+      "registrationStatus": "접수마감",
       "soldOut": false,
       "courses": [
         "half",
@@ -1459,7 +1459,7 @@
       "raceDate": "2027-05-30",
       "registrationOpen": "2027-01-01",
       "registrationClose": "2027-04-30",
-      "registrationStatus": "접수전",
+      "registrationStatus": "접수중",
       "soldOut": false,
       "courses": [
         "half",
@@ -1478,7 +1478,7 @@
       "raceDate": "2027-06-13",
       "registrationOpen": "2027-01-01",
       "registrationClose": "2027-03-25",
-      "registrationStatus": "접수전",
+      "registrationStatus": "접수중",
       "soldOut": false,
       "courses": [
         "half",
