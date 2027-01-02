@@ -2,29 +2,10 @@
   "source": {
     "name": "마라톤GO",
     "url": "https://marathongo.co.kr/raceSchedule/domestic",
-    "retrievedAt": "2027-01-01T10:55:47+09:00",
+    "retrievedAt": "2027-01-02T11:00:07+09:00",
     "notice": "일정은 변경될 수 있으므로 참가 전 공식 대회 안내를 확인해 주세요."
   },
   "races": [
-    {
-      "id": "2027-11th-new-year-sunrise-run",
-      "name": "2027 제11회 새해일출런",
-      "raceDate": "2027-01-01",
-      "registrationOpen": "2026-10-28",
-      "registrationClose": "2026-12-08",
-      "registrationStatus": "접수마감",
-      "soldOut": false,
-      "courses": [
-        "half",
-        "10km",
-        "5km"
-      ],
-      "region": "서울",
-      "place": "신정교하부육상트랙구장",
-      "start": "09:00 집결",
-      "host": "(사)대한생활체육마라톤협회",
-      "sourceUrl": "https://marathongo.co.kr/raceDetail/domestic/2027-11th-new-year-sunrise-run"
-    },
     {
       "id": "19th-national-new-year-naked-marathon-2027-01-03",
       "name": "제19회 전국새해알몸마라톤",
